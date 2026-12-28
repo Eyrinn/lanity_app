@@ -135,15 +135,22 @@ struct CalendarSettingsRecord: Codable, Hashable, Sendable, FetchableRecord, Per
     /// Always 1: the table keeps one row.
     var id = 1
     var dayBoundaryHour: Int
-    /// `Weekday.rawValue`: 1 is Sunday, 7 is Saturday.
-    var firstWeekday: Int
+    /// `Weekday.rawValue`: 1 is Sunday, 7 is Saturday. Nil while the user has chosen no first
+    /// weekday.
+    var firstWeekday: Int?
 
     init(_ settings: CalendarSettings) {
         dayBoundaryHour = settings.dayBoundaryHour
         firstWeekday = settings.firstWeekday.rawValue
     }
 
-    func settings() throws -> CalendarSettings {
+    /// The settings this row holds, with the first weekday of `calendar` when the user has
+    /// chosen none.
+    func settings(for calendar: Calendar) throws -> CalendarSettings {
+        guard let firstWeekday else {
+            return CalendarSettings(dayBoundaryHour: dayBoundaryHour,
+                                    firstWeekday: CalendarSettings.defaults(for: calendar).firstWeekday)
+        }
         guard let weekday = Weekday(rawValue: firstWeekday) else {
             throw LocalStoreError.invalidFirstWeekday(firstWeekday)
         }

@@ -29,8 +29,8 @@ enum BuildConfiguration: Sendable {
 ///   alone, such as `2026-12-23`, which fixes that date in the device's time zone.
 /// - `-seed empty|demo`: a database in memory, empty or filled with synthetic habits, in
 ///   place of the database on the device.
-/// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. Each of the three
-///   values opens the settings sheet.
+/// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. `howToUse` and
+///   `about` also open the How to use or the About Lanity dialog over it.
 ///
 /// An argument with a value it does not know is ignored.
 struct LaunchOptions: Equatable, Sendable {
@@ -45,6 +45,15 @@ struct LaunchOptions: Equatable, Sendable {
         case settings
         case howToUse
         case about
+
+        /// The dialog open over the settings sheet, or nil for the settings sheet alone.
+        var dialog: SettingsDialog? {
+            switch self {
+            case .settings: nil
+            case .howToUse: .howToUse
+            case .about: .about
+            }
+        }
     }
 
     var startPage: Page = .start

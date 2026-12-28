@@ -7,21 +7,25 @@ import Foundation
 import LocalStore
 import OSLog
 import SwiftUI
+import UIKit
 
-/// The composition root: it opens the database, makes the app settings, and passes both
+/// The composition root: it opens the database, makes the app settings, reads the calendar
+/// settings from the database, and passes the database, the app settings, the calendar settings
 /// and the clock to the pages through the environment.
 @main
 struct LanityApp: App {
     private let launch: LaunchOptions
     private let store: (any HabitStoring)?
     private let clock: AppClock
-    @State private var settings = AppSettings()
+    @State private var settings: AppSettings
 
     init() {
         let launch = LaunchOptions.current
         self.launch = launch
-        store = Self.openStore(for: launch)
+        let store = Self.openStore(for: launch)
+        self.store = store
         clock = launch.now.map(AppClock.fixed) ?? .system
+        _settings = State(initialValue: AppSettings(store: store))
     }
 
     var body: some Scene {
@@ -30,8 +34,27 @@ struct LanityApp: App {
                 .environment(\.habitStore, store)
                 .environment(\.clock, clock)
                 .environment(settings)
-                .preferredColorScheme(settings.theme.colorScheme)
-                .task { await seedDemoHabits() }
+                .environment(\.calendarSettings, settings.calendarSettings)
+                .onChange(of: settings.theme, initial: true) { _, theme in
+                    Self.apply(theme)
+                }
+                .task {
+                    await settings.loadCalendarSettings()
+                    await seedDemoHabits()
+                }
+        }
+    }
+
+    /// Draws every window of the app, and the sheets shown in them, in `theme`, at once.
+    ///
+    /// The theme is set on the windows rather than as a preferred colour scheme of the root
+    /// view: a sheet that is open does not take a new preferred colour scheme from the root,
+    /// and a forced one is not undone when the theme goes back to System.
+    private static func apply(_ theme: AppSettings.Theme) {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                window.overrideUserInterfaceStyle = theme.interfaceStyle
+            }
         }
     }
 

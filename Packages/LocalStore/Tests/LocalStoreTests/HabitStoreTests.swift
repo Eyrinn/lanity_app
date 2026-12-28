@@ -331,6 +331,40 @@ private func rowCount(_ table: String, of id: Habit.ID, in store: LocalDatabase)
     #expect(rows == 1)
 }
 
+/// A Gregorian calendar whose week starts on `firstWeekday`, 1 for Sunday.
+private func calendar(firstWeekday: Int) -> Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.firstWeekday = firstWeekday
+    return calendar
+}
+
+@Test func withNoChosenFirstWeekdayTheStoreReadsTheCalendarsFirstWeekday() async throws {
+    let store = try LocalDatabase.inMemory()
+    try await store.saveDayBoundaryHour(3)
+
+    #expect(try await store.calendarSettings(for: calendar(firstWeekday: 2))
+            == CalendarSettings(dayBoundaryHour: 3, firstWeekday: .monday))
+    #expect(try await store.calendarSettings(for: calendar(firstWeekday: 1))
+            == CalendarSettings(dayBoundaryHour: 3, firstWeekday: .sunday))
+}
+
+@Test func savingTheDayBoundaryHourKeepsTheChosenFirstWeekday() async throws {
+    let store = try LocalDatabase.inMemory()
+    try await store.saveCalendarSettings(CalendarSettings(dayBoundaryHour: 1, firstWeekday: .saturday))
+    try await store.saveDayBoundaryHour(5)
+
+    #expect(try await store.calendarSettings(for: calendar(firstWeekday: 2))
+            == CalendarSettings(dayBoundaryHour: 5, firstWeekday: .saturday))
+}
+
+@Test func aDayBoundaryHourOutsideTheRangeIsSavedAtItsNearestEnd() async throws {
+    let store = try LocalDatabase.inMemory()
+    try await store.saveDayBoundaryHour(9)
+    #expect(try await store.calendarSettings().dayBoundaryHour == CalendarSettings.latestDayBoundaryHour)
+    try await store.saveDayBoundaryHour(-1)
+    #expect(try await store.calendarSettings().dayBoundaryHour == 0)
+}
+
 @Test func savingANewDayBoundaryDoesNotMoveAnEntry() async throws {
     let store = try LocalDatabase.inMemory()
     let before = CalendarSettings(dayBoundaryHour: 2, firstWeekday: .monday)

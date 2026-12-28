@@ -15,14 +15,20 @@ struct RootView: View {
     @State private var page: Page?
     @State private var isSettingsPresented: Bool
     @State private var safeArea = EdgeInsets()
+    /// The dialog open over the settings sheet at launch, from a Debug launch argument. It is
+    /// spent when the settings sheet closes, so the sheet opens alone after that.
+    @State private var launchDialog: SettingsDialog?
+
+    @Environment(AppSettings.self) private var settings
 
     /// - Parameters:
     ///   - startPage: The page the app opens on.
     ///   - sheet: A sheet from a Debug launch argument. Every value opens the settings sheet
-    ///     at launch.
+    ///     at launch; `howToUse` and `about` also open that dialog over it.
     init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil) {
         _page = State(initialValue: startPage)
         _isSettingsPresented = State(initialValue: sheet != nil)
+        _launchDialog = State(initialValue: sheet?.dialog)
     }
 
     /// The page on the screen.
@@ -55,8 +61,8 @@ struct RootView: View {
             guard let newPage else { return }
             AccessibilityNotification.Announcement(newPage.accessibilityDescription).post()
         }
-        .sheet(isPresented: $isSettingsPresented) {
-            SettingsSheet()
+        .sheet(isPresented: $isSettingsPresented, onDismiss: { launchDialog = nil }) {
+            SettingsSheet(settings: settings, sides: insets.sides, dialog: launchDialog)
         }
     }
 
@@ -101,10 +107,12 @@ struct RootView: View {
 
 #Preview("Light") {
     RootView()
+        .environment(AppSettings())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
     RootView()
+        .environment(AppSettings())
         .preferredColorScheme(.dark)
 }

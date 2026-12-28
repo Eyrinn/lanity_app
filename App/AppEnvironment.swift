@@ -34,4 +34,10 @@ extension EnvironmentValues {
 
     /// The clock the pages read the current moment from.
     @Entry var clock: AppClock = .system
+
+    /// When a new day starts and which day starts the week, as the user set them. `LanityApp`
+    /// passes the current settings of the app settings model, so a change in the settings sheet
+    /// reaches every page at once. A view hosted without it reads 00:00 and the device's first
+    /// weekday.
+    @Entry var calendarSettings: CalendarSettings = .defaults(for: .current)
 }
