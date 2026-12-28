@@ -225,3 +225,12 @@ private func eventually(_ condition: @MainActor () async -> Bool) async throws -
     // Today's goal of Read is reached, so its first reminder is tomorrow's.
     #expect(pending.first { $0.title == "📖 Read" }?.date.day == 24)
 }
+
+// MARK: Taps
+
+@MainActor
+@Test func aTappedReminderAsksForDay() {
+    let request = PageRequest()
+    ReminderTaps(pageRequest: request).openDay()
+    #expect(request.page == .day)
+}

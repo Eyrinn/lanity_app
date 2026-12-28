@@ -8,6 +8,7 @@ import LocalStore
 import OSLog
 import SwiftUI
 import UIKit
+import UserNotifications
 
 /// The composition root: it opens the database, makes the app settings, reads the calendar
 /// settings from the database, and passes the database, the app settings, the calendar settings
@@ -19,6 +20,8 @@ struct LanityApp: App {
     private let store: (any HabitStoring)?
     private let clock: AppClock
     private let reminders: ReminderScheduler
+    private let pageRequest: PageRequest
+    private let reminderTaps: ReminderTaps
     @State private var settings: AppSettings
     @Environment(\.scenePhase) private var scenePhase
 
@@ -32,6 +35,11 @@ struct LanityApp: App {
         let settings = AppSettings(store: store)
         _settings = State(initialValue: settings)
         reminders = ReminderScheduler(store: store, settings: settings, clock: clock)
+        let pageRequest = PageRequest()
+        self.pageRequest = pageRequest
+        // Set before the app finishes launching: a tap that launched the app is reported then.
+        reminderTaps = ReminderTaps(pageRequest: pageRequest)
+        UNUserNotificationCenter.current().delegate = reminderTaps
     }
 
     var body: some Scene {
@@ -40,6 +48,7 @@ struct LanityApp: App {
                 .environment(\.habitStore, store)
                 .environment(\.clock, clock)
                 .environment(settings)
+                .environment(pageRequest)
                 .environment(\.calendarSettings, settings.calendarSettings)
                 .onChange(of: settings.theme, initial: true) { _, theme in
                     Self.apply(theme)

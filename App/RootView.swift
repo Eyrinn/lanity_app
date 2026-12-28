@@ -10,7 +10,9 @@ import SwiftUI
 /// The pages sit side by side in a horizontal pager, in the order More to come, Day, Habits,
 /// and the app opens on Day. The top bar stays in place over the pager: its dots follow the
 /// page on the screen, a tap on a dot moves to its page, and its settings button opens the
-/// settings sheet. When the page changes, VoiceOver announces its name and its position.
+/// settings sheet. When the page changes, VoiceOver announces its name and its position. A page
+/// request, such as the one a tapped reminder makes, closes the settings sheet and opens its
+/// page.
 struct RootView: View {
     @State private var page: Page?
     @State private var isSettingsPresented: Bool
@@ -20,6 +22,7 @@ struct RootView: View {
     @State private var launchDialog: SettingsDialog?
 
     @Environment(AppSettings.self) private var settings
+    @Environment(PageRequest.self) private var pageRequest: PageRequest?
 
     /// - Parameters:
     ///   - startPage: The page the app opens on.
@@ -60,6 +63,12 @@ struct RootView: View {
         .onChange(of: page) { _, newPage in
             guard let newPage else { return }
             AccessibilityNotification.Announcement(newPage.accessibilityDescription).post()
+        }
+        .onChange(of: pageRequest?.page, initial: true) { _, requested in
+            guard let requested else { return }
+            isSettingsPresented = false
+            page = requested
+            pageRequest?.page = nil
         }
         .sheet(isPresented: $isSettingsPresented, onDismiss: { launchDialog = nil }) {
             SettingsSheet(settings: settings, sides: insets.sides, dialog: launchDialog)
