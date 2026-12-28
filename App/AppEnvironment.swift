@@ -34,4 +34,9 @@ extension EnvironmentValues {
 
     /// The clock the pages read the current moment from.
     @Entry var clock: AppClock = .system
+
+    /// When a new day starts and which day starts the week, as the user set them. The root
+    /// view passes the current settings of the app settings model, so a change in the settings
+    /// sheet reaches every page at once.
+    @Entry var calendarSettings: CalendarSettings = .defaults(for: .current)
 }

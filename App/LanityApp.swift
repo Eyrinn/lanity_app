@@ -8,20 +8,23 @@ import LocalStore
 import OSLog
 import SwiftUI
 
-/// The composition root: it opens the database, makes the app settings, and passes both
+/// The composition root: it opens the database, makes the app settings, reads the calendar
+/// settings from the database, and passes the database, the app settings, the calendar settings
 /// and the clock to the pages through the environment.
 @main
 struct LanityApp: App {
     private let launch: LaunchOptions
     private let store: (any HabitStoring)?
     private let clock: AppClock
-    @State private var settings = AppSettings()
+    @State private var settings: AppSettings
 
     init() {
         let launch = LaunchOptions.current
         self.launch = launch
-        store = Self.openStore(for: launch)
+        let store = Self.openStore(for: launch)
+        self.store = store
         clock = launch.now.map(AppClock.fixed) ?? .system
+        _settings = State(initialValue: AppSettings(store: store))
     }
 
     var body: some Scene {
@@ -30,8 +33,12 @@ struct LanityApp: App {
                 .environment(\.habitStore, store)
                 .environment(\.clock, clock)
                 .environment(settings)
+                .environment(\.calendarSettings, settings.calendarSettings)
                 .preferredColorScheme(settings.theme.colorScheme)
-                .task { await seedDemoHabits() }
+                .task {
+                    await settings.loadCalendarSettings()
+                    await seedDemoHabits()
+                }
         }
     }
 
