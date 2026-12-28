@@ -14,8 +14,9 @@ struct HabitSummary {
     var locale: Locale = .current
     var bundle: Bundle = .main
 
-    /// The units the habit editor offers. A habit keeps the English plural name of the unit,
-    /// such as "times"; a unit that is not one of these is a custom unit, shown as typed.
+    /// The preset units: the stored unit names that `amount(_:unit:)` translates and gives
+    /// their plural forms. A habit keeps the English plural name of the unit, such as "times";
+    /// any other unit is a custom unit, shown as typed.
     static let presetUnits = ["times", "minutes", "hours", "ml", "glasses", "bottles", "pages", "steps"]
 
     /// The summary of an active habit: its days, its daily goal with its unit and its weekly
