@@ -5,15 +5,20 @@
 import CoreGraphics
 import XCTest
 
-/// Chooses Dark in the settings sheet on a light device, as a person does, and checks that the
-/// app turns dark at once and stays dark after a restart. The colour is read from screenshots:
-/// a strip of the sheet's background at its left edge, and the same strip of the page.
+/// Chooses a theme in the settings sheet on a light device, as a person does, and checks the
+/// colours the app is drawn in. The colour is read from screenshots: a strip of the sheet's
+/// background at its left edge, and the same strip of the page.
+///
+/// Each test opens the app once. A test that opened it a second time was stopped by the test
+/// runner on some machines, so the theme kept across a restart has a test of its own.
 final class ThemeSwitchTests: XCTestCase {
     /// The brightness, from 0 to 1, that separates the light colours from the dark ones.
     private let darkBelow = 0.5
 
+    /// Dark makes the open sheet and the page under it dark at once, and System makes the app
+    /// follow the light device again.
     @MainActor
-    func testChoosingDarkSwitchesTheAppAtOnceAndSurvivesARestart() throws {
+    func testChoosingDarkSwitchesTheAppAtOnce() throws {
         continueAfterFailure = false
         XCUIDevice.shared.appearance = .light
         let app = XCUIApplication()
@@ -37,17 +42,35 @@ final class ThemeSwitchTests: XCTestCase {
         XCTAssertTrue(app.buttons["Dark"].waitForNonExistence(timeout: 5), "The settings sheet did not close.")
         try waitUntil(app, isDark: true, named: "page-dark-at-once")
 
-        // After a restart the app opens dark on a light device.
-        // A launch of a running app stops it first, as when each test opens the app, so the app
-        // starts again from what it saved. A busy machine can take longer than a first launch
-        // to show the sheet again.
-        app.launch()
-        XCTAssertTrue(app.buttons["Dark"].waitForExistence(timeout: 30), "The settings sheet is not on the screen.")
-        try waitUntil(app, isDark: true, named: "sheet-dark-after-restart")
-
-        // Leave the app following the device, for the tests that run after this one.
-        app.buttons["System"].tap()
+        // System follows the light device again. It also leaves the app as the tests after this
+        // one expect it.
+        app.buttons["Settings"].tap()
+        let system = app.buttons["System"]
+        XCTAssertTrue(system.waitForExistence(timeout: 5), "The settings sheet did not open.")
+        system.tap()
         try waitUntil(app, isDark: false, named: "sheet-system")
+    }
+
+    /// The app opens dark on a light device when Dark is the theme it keeps. The launch argument
+    /// stands for the value a choice saved: `theChosenThemeSurvivesARestart` shows that a choice
+    /// is saved and read again.
+    @MainActor
+    func testAKeptDarkThemeOpensTheAppDark() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-seed", "empty", "-theme", "dark", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10), "The page is not on the screen.")
+        try waitUntil(app, isDark: true, named: "page-dark-at-launch")
+
+        settings.tap()
+        XCTAssertTrue(app.buttons["Dark"].waitForExistence(timeout: 5), "The settings sheet did not open.")
+        try waitUntil(app, isDark: true, named: "sheet-dark-at-launch")
     }
 
     /// Waits until the left edge of the screen is dark, or light, then keeps a screenshot with
