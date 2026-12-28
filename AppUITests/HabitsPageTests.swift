@@ -67,13 +67,34 @@ final class HabitsPageTests: XCTestCase {
                           "Wake up on time did not move above Teeth 2× when its handle was dragged.")
     }
 
-    /// Opens the app on Habits with the demo habits in English, on `tab`.
     @MainActor
-    private func launch(tab: String) -> XCUIApplication {
+    func testTheSummaryOfAnActiveHabitWrapsInsteadOfBeingCut() throws {
+        // At this text size the summary of Reading needs more than one line.
+        let app = launch(tab: "archived", textSize: "UICTContentSizeCategoryXXXL")
+
+        // An archived row shows two lines under the name.
+        let guitar = cell(of: "Guitar practice", in: app)
+        XCTAssertTrue(guitar.waitForExistence(timeout: 10), "The Guitar practice row is not shown.")
+        let twoLines = guitar.frame.height
+        app.buttons["Active · 7"].tap()
+
+        let reading = cell(of: "Reading", in: app)
+        XCTAssertTrue(reading.waitForExistence(timeout: 5), "The Reading row is not shown.")
+        XCTAssertGreaterThanOrEqual(reading.frame.height, twoLines - 1,
+                                    "The summary of Reading is cut to one line.")
+    }
+
+    /// Opens the app on Habits with the demo habits in English, on `tab`, at `textSize` when
+    /// it is given.
+    @MainActor
+    private func launch(tab: String, textSize: String? = nil) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-startPage", "habits", "-seed", "demo", "-habitsTab", tab,
                                "-now", "2026-12-23", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        if let textSize {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
+        }
         app.launch()
         return app
     }
@@ -84,6 +105,12 @@ final class HabitsPageTests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", "\(name), "))
             .firstMatch
+    }
+
+    /// The list cell that holds the row of the habit `name`.
+    @MainActor
+    private func cell(of name: String, in app: XCUIApplication) -> XCUIElement {
+        app.cells.containing(NSPredicate(format: "label BEGINSWITH %@", "\(name), ")).firstMatch
     }
 
     @MainActor

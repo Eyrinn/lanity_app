@@ -92,7 +92,7 @@ struct HabitsPage: View {
         let index = model.active.firstIndex { $0.id == habit.id }
         return HabitListRow(emoji: habit.habit.emoji, tone: .accent, name: habit.habit.name,
                             nameColor: Tokens.Theme.textPrimary, detail: summaryLine(of: habit),
-                            detailLines: 1) {
+                            detailLines: nil) {
             EmptyView()
         }
         .accessibilityElement(children: .combine)
