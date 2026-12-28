@@ -28,6 +28,7 @@ enum DemoHabits {
         /// The hours of its reminders.
         var reminderHours: [Int] = []
         /// The number of days before today the habit was archived, or nil for an active habit.
+        /// It is less than `archivedHistoryDays`, so the habit is archived after it was created.
         var archivedDaysAgo: Int?
     }
 
@@ -79,8 +80,9 @@ enum DemoHabits {
 
     /// Adds the habits to `store` in the order Habits lists them. An active habit is created
     /// at `moment`, its goals take effect `historyDays` days before `today`, and it gets a
-    /// value on each past scheduled day and today's taps. An archived habit is created and
-    /// archived the number of days before `moment` its sample gives, with no values.
+    /// value on each past scheduled day and today's taps. An archived habit is created
+    /// `archivedHistoryDays` days before `moment`, is archived the number of days before
+    /// `moment` its sample gives, and has no values.
     static func add(to store: any HabitStoring, today: Day, at moment: Date) async throws {
         for sample in samples {
             let goals = try HabitGoals(dailyGoal: sample.dailyGoal, step: sample.step,
