@@ -6,8 +6,7 @@ import DesignSystem
 import SwiftUI
 
 /// One habit on the Habits page: its emoji on a tile, its name, a line or two about it, and a
-/// trailing control. The list draws the card behind the row (`HabitCard`), so the list's own
-/// controls in the row, such as the reorder handle, sit on the card too.
+/// trailing control. The list draws the card behind the row (`HabitCard`).
 ///
 /// The name stays on one line at every text size and is cut at the end when it does not fit.
 /// The text under it wraps and is never cut, so every line the caller gives stays readable at
@@ -64,6 +63,20 @@ struct HabitListRow<Trailing: View>: View {
     }
 }
 
+/// The drag handle at the end of an active habit's row. It shows that the row can be dragged;
+/// the drag itself starts with a long press anywhere on the row. VoiceOver skips it, because
+/// the row offers Move up and Move down.
+struct DragHandle: View {
+    var body: some View {
+        Glyph.line3Horizontal.image
+            .resizable()
+            .scaledToFit()
+            .frame(width: 20, height: 20)
+            .foregroundStyle(Tokens.Theme.iconSecondary)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The card behind a habit's row.
 enum HabitCard {
     static var shape: RoundedRectangle {
@@ -91,7 +104,7 @@ private struct HabitListRowPreview: View {
         VStack(spacing: Tokens.Dimension.space8) {
             HabitListRow(emoji: "🏃", tone: .accent, name: "Run", nameColor: Tokens.Theme.textPrimary,
                          detail: "Tue, Sat · 1 time · 2 of 2 a week") {
-                EmptyView()
+                DragHandle()
             }
             .background(HabitCard.background)
             HabitListRow(emoji: "🎸", tone: .neutral, name: "Guitar practice",

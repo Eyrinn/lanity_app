@@ -42,7 +42,7 @@ final class HabitsPageTests: XCTestCase {
     }
 
     @MainActor
-    func testDraggingTheHandleOfTheThirdHabitMovesItToTheTop() throws {
+    func testALongPressAndADragMoveTheThirdHabitToTheTop() throws {
         let app = launch(tab: "active")
 
         // Wait for the tab, then find each row as its list cell. The cell is the whole row that
@@ -54,21 +54,20 @@ final class HabitsPageTests: XCTestCase {
         XCTAssertTrue(first.exists, "The Teeth 2× row is not shown.")
         XCTAssertLessThan(first.frame.minY, third.frame.minY, "Teeth 2× is not above Wake up on time.")
 
-        // The handle sits at the end of the row. The finger goes down on it and moves at once,
-        // with no long press first.
+        // A long press on the row lifts it, and the drag puts it above the first row.
         let window = app.windows.firstMatch
         let origin = window.coordinate(withNormalizedOffset: .zero)
-        let handleX = window.frame.maxX - 50
-        let start = origin.withOffset(CGVector(dx: handleX, dy: third.frame.midY))
-        let end = origin.withOffset(CGVector(dx: handleX, dy: first.frame.minY))
-        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        let x = third.frame.midX
+        let start = origin.withOffset(CGVector(dx: x, dy: third.frame.midY))
+        let end = origin.withOffset(CGVector(dx: x, dy: first.frame.minY))
+        start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
 
         let deadline = Date().addingTimeInterval(5)
         while third.frame.minY > first.frame.minY, Date() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
         XCTAssertLessThan(third.frame.minY, first.frame.minY,
-                          "Wake up on time did not move above Teeth 2× when its handle was dragged.")
+                          "Wake up on time did not move above Teeth 2× after a long press and a drag.")
     }
 
     @MainActor
