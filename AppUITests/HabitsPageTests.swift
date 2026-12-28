@@ -45,7 +45,8 @@ final class HabitsPageTests: XCTestCase {
     func testDraggingTheHandleOfTheThirdHabitMovesItToTheTop() throws {
         let app = launch(tab: "active")
 
-        // Wait for the tab, then find the rows as list cells, as the other tests of the page do.
+        // Wait for the tab, then find each row as its list cell. The cell is the whole row that
+        // the list drags, handle included, so its frame shows where the row is before and after.
         XCTAssertTrue(app.buttons["Active · 7"].waitForExistence(timeout: 10), "The Active tab is not shown.")
         let third = cell(of: "Wake up on time", in: app)
         let first = cell(of: "Teeth 2×", in: app)
