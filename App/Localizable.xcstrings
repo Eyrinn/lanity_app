@@ -481,6 +481,17 @@
         }
       }
     },
+    "Active · %lld" : {
+      "comment" : "The Active tab of the Habits page, with the number of active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активні · %lld"
+          }
+        }
+      }
+    },
     "Add a habit" : {
       "comment" : "The title of the first step in the How to use guide.",
       "localizations" : {
@@ -488,6 +499,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додайте звичку"
+          }
+        }
+      }
+    },
+    "Add your first habit" : {
+      "comment" : "The title of the Habits page when there are no active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте першу звичку"
           }
         }
       }
@@ -503,6 +525,17 @@
         }
       }
     },
+    "Archive a habit from its editor to hide it from Day. Its history stays, and you can restore it here." : {
+      "comment" : "The note of the Archived tab when no habit is archived.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівуйте звичку в її редакторі, щоб приховати її з Дня. Її історія збережеться, і звичку можна буде відновити тут."
+          }
+        }
+      }
+    },
     "Archived %@" : {
       "comment" : "The day a habit was archived, such as \"Archived Nov 30\".",
       "localizations" : {
@@ -510,6 +543,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Архівовано %@"
+          }
+        }
+      }
+    },
+    "Archived habits are hidden from Day and keep their history. Restore one to track it again." : {
+      "comment" : "The hint above the archived habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівні звички приховані з Дня і зберігають свою історію. Відновіть звичку, щоб знову її відстежувати."
+          }
+        }
+      }
+    },
+    "Archived · %lld" : {
+      "comment" : "The Archived tab of the Habits page, with the number of archived habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архів · %lld"
           }
         }
       }
@@ -734,6 +789,28 @@
         }
       }
     },
+    "Move down" : {
+      "comment" : "The VoiceOver action that moves an active habit one place down.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемістити вниз"
+          }
+        }
+      }
+    },
+    "Move up" : {
+      "comment" : "The VoiceOver action that moves an active habit one place up.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемістити вгору"
+          }
+        }
+      }
+    },
     "New day starts at" : {
       "comment" : "The settings row and menu that pick the hour, from 00:00 to 06:00, at which a new day starts.",
       "localizations" : {
@@ -745,6 +822,17 @@
         }
       }
     },
+    "New habit" : {
+      "comment" : "The button that opens the editor for a new habit, and what VoiceOver reads for the add button.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нова звичка"
+          }
+        }
+      }
+    },
     "No sweets" : {
       "comment" : "A demo habit's name.",
       "localizations" : {
@@ -752,6 +840,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без солодкого"
+          }
+        }
+      }
+    },
+    "Nothing archived" : {
+      "comment" : "The title of the Archived tab when no habit is archived.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В архіві порожньо"
           }
         }
       }
@@ -822,6 +921,28 @@
         }
       }
     },
+    "Restore" : {
+      "comment" : "The button that makes an archived habit active again.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити"
+          }
+        }
+      }
+    },
+    "Restore %@" : {
+      "comment" : "VoiceOver reads it for the Restore button of an archived habit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити «%@»"
+          }
+        }
+      }
+    },
     "Run" : {
       "comment" : "A demo habit's name.",
       "localizations" : {
@@ -840,6 +961,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Налаштування"
+          }
+        }
+      }
+    },
+    "Something small you want to do regularly: brush teeth, drink water, read. Set a daily goal, the days and reminders." : {
+      "comment" : "The note of the Habits page when there are no active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щось невелике, що ви хочете робити регулярно: чистити зуби, пити воду, читати. Задайте денну мету, дні й нагадування."
           }
         }
       }
@@ -906,6 +1038,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Торкайтеся +, щоб рахувати"
+          }
+        }
+      }
+    },
+    "Tap a habit for its history. Drag ≡ to reorder." : {
+      "comment" : "The hint above the active habits. ≡ is the drag handle at the end of each row.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться звички, щоб побачити історію. Тягніть ≡, щоб змінити порядок."
+          }
+        }
+      }
+    },
+    "Tap a habit for its history. To reorder, use the Move up and Move down actions." : {
+      "comment" : "What VoiceOver reads for the hint above the active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться звички, щоб побачити історію. Щоб змінити порядок, скористайтеся діями «Перемістити вгору» і «Перемістити вниз»."
           }
         }
       }

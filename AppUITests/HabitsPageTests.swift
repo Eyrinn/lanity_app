@@ -1,0 +1,70 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import XCTest
+
+/// Opens the Habits page with the synthetic demo habits, as a person sees it, and restores an
+/// archived habit. A screenshot of each tab is kept with the test result.
+final class HabitsPageTests: XCTestCase {
+    @MainActor
+    func testTheActiveTabListsTheDemoHabitsInTheirOrder() throws {
+        let app = launch(tab: "active")
+
+        XCTAssertTrue(app.buttons["Active · 7"].waitForExistence(timeout: 10), "The Active tab does not count 7 habits.")
+        XCTAssertTrue(app.buttons["Archived · 2"].exists, "The Archived tab does not count 2 habits.")
+        XCTAssertTrue(app.staticTexts["Tap a habit for its history. Drag ≡ to reorder."].exists
+            || app.staticTexts["Tap a habit for its history. To reorder, use the Move up and Move down actions."].exists,
+                      "The hint of the Active tab is not shown.")
+        let run = row(named: "Run", in: app)
+        XCTAssertTrue(run.exists, "The Run row is not shown.")
+        XCTAssertTrue(run.label.contains("Tue, Sat · 1 time · 2 of 2 a week"),
+                      "The Run row reads \(run.label).")
+        keepScreenshot(of: app, named: "habits-active")
+    }
+
+    @MainActor
+    func testRestoreMovesAnArchivedHabitToTheEndOfTheActiveTab() throws {
+        let app = launch(tab: "archived")
+
+        let restore = app.buttons["Restore Guitar practice"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 10), "Guitar practice has no Restore button.")
+        keepScreenshot(of: app, named: "habits-archived")
+        restore.tap()
+
+        XCTAssertTrue(app.buttons["Archived · 1"].waitForExistence(timeout: 5), "The Archived tab does not count 1 habit.")
+        app.buttons["Active · 8"].tap()
+        let guitar = row(named: "Guitar practice", in: app)
+        XCTAssertTrue(guitar.waitForExistence(timeout: 5), "Guitar practice is not on the Active tab.")
+        let run = row(named: "Run", in: app)
+        XCTAssertGreaterThan(guitar.frame.minY, run.frame.minY, "Guitar practice is not after the last active habit.")
+        keepScreenshot(of: app, named: "habits-restored")
+    }
+
+    /// Opens the app on Habits with the demo habits in English, on `tab`.
+    @MainActor
+    private func launch(tab: String) -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-startPage", "habits", "-seed", "demo", "-habitsTab", tab,
+                               "-now", "2026-12-23", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        return app
+    }
+
+    /// The element VoiceOver reads for the row of the habit `name`: its name and its lines.
+    @MainActor
+    private func row(named name: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "\(name), "))
+            .firstMatch
+    }
+
+    @MainActor
+    private func keepScreenshot(of app: XCUIApplication, named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

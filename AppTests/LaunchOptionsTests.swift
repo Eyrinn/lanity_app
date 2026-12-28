@@ -17,10 +17,11 @@ private let app = "/Applications/Lanity.app/Lanity"
 @Test func aDebugBuildReadsEveryLaunchArgument() {
     let options = LaunchOptions(
         arguments: [app, "-startPage", "habits", "-now", "2026-12-23T09:41:00Z",
-                    "-seed", "demo", "-sheet", "about"],
+                    "-seed", "demo", "-sheet", "about", "-habitsTab", "archived"],
         configuration: .debug
     )
     #expect(options.startPage == .habits)
+    #expect(options.habitsTab == .archived)
     #expect(options.now == Date(timeIntervalSince1970: 1_798_018_860))
     #expect(options.seed == .demo)
     #expect(options.sheet == .about)
@@ -36,6 +37,10 @@ private let app = "/Applications/Lanity.app/Lanity"
         #expect(options.sheet?.rawValue == sheet)
     }
     #expect(LaunchOptions(arguments: [app, "-seed", "empty"], configuration: .debug).seed == .empty)
+    for tab in HabitsTab.allCases {
+        let options = LaunchOptions(arguments: [app, "-habitsTab", tab.rawValue], configuration: .debug)
+        #expect(options.habitsTab == tab)
+    }
 }
 
 @Test func aDateAloneFixesThatDateInTheDeviceTimeZoneForEveryDayBoundary() throws {
@@ -50,7 +55,8 @@ private let app = "/Applications/Lanity.app/Lanity"
 
 @Test func anArgumentWithAnUnknownValueIsIgnored() {
     let options = LaunchOptions(
-        arguments: [app, "-startPage", "settings", "-now", "yesterday", "-seed", "full", "-sheet", "help"],
+        arguments: [app, "-startPage", "settings", "-now", "yesterday", "-seed", "full", "-sheet", "help",
+                    "-habitsTab", "deleted"],
         configuration: .debug
     )
     #expect(options == .standard)
@@ -63,7 +69,7 @@ private let app = "/Applications/Lanity.app/Lanity"
 @Test func aReleaseBuildIgnoresTheLaunchArguments() {
     let options = LaunchOptions(
         arguments: [app, "-startPage", "habits", "-now", "2026-12-23T09:41:00Z",
-                    "-seed", "demo", "-sheet", "settings"],
+                    "-seed", "demo", "-sheet", "settings", "-habitsTab", "archived"],
         configuration: .release
     )
     #expect(options == .standard)
