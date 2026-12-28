@@ -45,9 +45,13 @@ final class HabitsPageTests: XCTestCase {
     func testDraggingTheHandleOfTheThirdHabitMovesItToTheTop() throws {
         let app = launch(tab: "active")
 
-        let third = row(named: "Wake up on time", in: app)
-        let first = row(named: "Teeth 2×", in: app)
+        // The list cells are found with a narrow query once the tab is on the screen. A search
+        // through every element of the app is slow while the list is in edit mode.
+        XCTAssertTrue(app.buttons["Active · 7"].waitForExistence(timeout: 10), "The Active tab is not shown.")
+        let third = cell(of: "Wake up on time", in: app)
+        let first = cell(of: "Teeth 2×", in: app)
         XCTAssertTrue(third.waitForExistence(timeout: 10), "The Wake up on time row is not shown.")
+        XCTAssertTrue(first.exists, "The Teeth 2× row is not shown.")
         XCTAssertLessThan(first.frame.minY, third.frame.minY, "Teeth 2× is not above Wake up on time.")
 
         // The handle sits at the end of the row. The finger goes down on it and moves at once,
