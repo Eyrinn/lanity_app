@@ -99,6 +99,23 @@ private func calendar(firstWeekday: Int) -> Calendar {
 }
 
 @MainActor
+@Test func choosingTheWeekdayTheDeviceAlreadyStartsOnSavesItAsTheUsersChoice() async throws {
+    let store = try LocalDatabase.inMemory()
+    let mondayDevice = AppSettings(defaults: freshDefaults(), store: store,
+                                   calendar: calendar(firstWeekday: 2))
+    await mondayDevice.loadCalendarSettings()
+    #expect(mondayDevice.calendarSettings.firstWeekday == .monday)
+    await mondayDevice.setFirstWeekday(.monday)
+
+    // Later the device calendar starts the week on Sunday. The user chose Monday, so the week
+    // still starts on Monday.
+    let sundayDevice = AppSettings(defaults: freshDefaults(), store: store,
+                                   calendar: calendar(firstWeekday: 1))
+    await sundayDevice.loadCalendarSettings()
+    #expect(sundayDevice.calendarSettings.firstWeekday == .monday)
+}
+
+@MainActor
 @Test func aThreeOClockBoundaryPutsAStepAtOneOnThePreviousDay() async throws {
     let settings = AppSettings(defaults: freshDefaults(), store: try LocalDatabase.inMemory())
     await settings.setDayBoundaryHour(3)

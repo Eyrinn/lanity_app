@@ -104,9 +104,13 @@ final class AppSettings {
     /// Applies `settings` at once, then saves to the store what `save` names. When the store
     /// refuses the save, the settings before the change apply again, so the app shows what the
     /// store keeps.
+    ///
+    /// A first weekday equal to the one shown is saved too: the one shown can be the device's
+    /// default, and choosing it makes it the user's choice, which a later change of the device
+    /// calendar does not move.
     private func setCalendarSettings(_ settings: CalendarSettings, saving save: CalendarSave) async {
         let previous = calendarSettings
-        guard settings != previous else { return }
+        if save == .dayBoundaryHour, settings == previous { return }
         calendarSettings = settings
         guard let store else { return }
         do {
