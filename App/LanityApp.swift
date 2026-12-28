@@ -7,6 +7,7 @@ import Foundation
 import LocalStore
 import OSLog
 import SwiftUI
+import UIKit
 
 /// The composition root: it opens the database, makes the app settings, reads the calendar
 /// settings from the database, and passes the database, the app settings, the calendar settings
@@ -34,11 +35,26 @@ struct LanityApp: App {
                 .environment(\.clock, clock)
                 .environment(settings)
                 .environment(\.calendarSettings, settings.calendarSettings)
-                .preferredColorScheme(settings.theme.colorScheme)
+                .onChange(of: settings.theme, initial: true) { _, theme in
+                    Self.apply(theme)
+                }
                 .task {
                     await settings.loadCalendarSettings()
                     await seedDemoHabits()
                 }
+        }
+    }
+
+    /// Draws every window of the app, and the sheets shown in them, in `theme`, at once.
+    ///
+    /// The theme is set on the windows rather than as a preferred colour scheme of the root
+    /// view: a sheet that is open does not take a new preferred colour scheme from the root,
+    /// and a forced one is not undone when the theme goes back to System.
+    private static func apply(_ theme: AppSettings.Theme) {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                window.overrideUserInterfaceStyle = theme.interfaceStyle
+            }
         }
     }
 

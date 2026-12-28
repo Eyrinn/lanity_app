@@ -7,6 +7,7 @@ import Foundation
 import Observation
 import OSLog
 import SwiftUI
+import UIKit
 
 /// The preferences of the app.
 ///
@@ -25,12 +26,13 @@ final class AppSettings {
         /// The appearance the device is set to.
         case system
 
-        /// The colour scheme to force on the app, or nil to follow the device.
-        var colorScheme: ColorScheme? {
+        /// The interface style to force on the app's windows, or unspecified to follow the
+        /// device.
+        var interfaceStyle: UIUserInterfaceStyle {
             switch self {
             case .light: .light
             case .dark: .dark
-            case .system: nil
+            case .system: .unspecified
             }
         }
     }

@@ -21,7 +21,7 @@ private func freshDefaults() -> UserDefaults {
 @Test func theThemeFollowsTheSystemUntilTheUserChoosesOne() {
     let settings = AppSettings(defaults: freshDefaults())
     #expect(settings.theme == .system)
-    #expect(settings.theme.colorScheme == nil)
+    #expect(settings.theme.interfaceStyle == .unspecified)
 }
 
 @MainActor
@@ -31,9 +31,9 @@ private func freshDefaults() -> UserDefaults {
     #expect(AppSettings(defaults: defaults).theme == .dark)
 }
 
-@Test func eachThemeForcesItsColourScheme() {
-    #expect(AppSettings.Theme.light.colorScheme == .light)
-    #expect(AppSettings.Theme.dark.colorScheme == .dark)
+@Test func eachThemeForcesItsInterfaceStyle() {
+    #expect(AppSettings.Theme.light.interfaceStyle == .light)
+    #expect(AppSettings.Theme.dark.interfaceStyle == .dark)
 }
 
 /// A Gregorian calendar whose week starts on `firstWeekday`, 1 for Sunday.
