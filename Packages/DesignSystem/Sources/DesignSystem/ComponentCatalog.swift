@@ -99,7 +99,7 @@ public struct ComponentCatalog: View {
                 section("Lists") {
                     GroupedSection("Settings", trailing: "4") {
                         Button {} label: {
-                            ListRow("Theme", icon: .theme) { RowValue("System") }
+                            ListRow("Theme", icon: .theme, value: "System")
                         }
                         .buttonStyle(.plain)
                         ToggleRow("Reminders", icon: .gear, isOn: $reminders)

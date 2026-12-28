@@ -99,9 +99,13 @@ public enum ListRowTone: Sendable {
 /// One row of a grouped list: an optional glyph, a title, and what the caller puts at its end.
 ///
 /// The row is at least 52 points high. For a row that opens something, put it in a `Button`
-/// with `.buttonStyle(.plain)`, with `RowChevron` or `RowValue` at its end: VoiceOver then reads
+/// with `.buttonStyle(.plain)`, with `RowChevron` or a value at its end: VoiceOver then reads
 /// the title and the value together as one button. A disabled row is drawn in the disabled
 /// colours.
+///
+/// A row made with `value:` shows the value and a chevron at its end. At the accessibility text
+/// sizes, where the title and the value do not fit side by side, the value moves under the
+/// title, and the chevron stays at the end of the row.
 public struct ListRow<Trailing: View>: View {
     public typealias Tone = ListRowTone
 
@@ -109,8 +113,12 @@ public struct ListRow<Trailing: View>: View {
     private let icon: Glyph?
     private let tone: Tone
     private let trailing: Trailing
+    /// The value of a row made with `value:`, which moves under the title at the accessibility
+    /// text sizes. Nil for every other row.
+    private let value: String?
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(
         _ title: LocalizedStringKey,
@@ -122,17 +130,37 @@ public struct ListRow<Trailing: View>: View {
         self.icon = icon
         self.tone = tone
         self.trailing = trailing()
+        value = nil
     }
 
     public var body: some View {
-        HStack(spacing: Tokens.Dimension.space12) {
-            RowContent(title: title, icon: icon, tone: tone)
-            trailing
+        content
+            .padding(.vertical, Tokens.Dimension.space12)
+            .padding(.horizontal, Tokens.Dimension.space16)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var content: some View {
+        if let value, dynamicTypeSize.isAccessibilitySize {
+            HStack(spacing: Tokens.Dimension.space12) {
+                VStack(alignment: .leading, spacing: Tokens.Dimension.space4) {
+                    RowContent(title: title, icon: icon, tone: tone)
+                    Text(value)
+                        .typography(Tokens.Typography.iOSBody)
+                        .foregroundStyle(isEnabled ? Tokens.Theme.textSecondary : Tokens.Theme.disabledText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // Under the title, not under the glyph before it.
+                        .padding(.leading, icon == nil ? 0 : RowContent.glyphSide + Tokens.Dimension.space12)
+                }
+                RowChevron()
+            }
+        } else {
+            HStack(spacing: Tokens.Dimension.space12) {
+                RowContent(title: title, icon: icon, tone: tone)
+                trailing
+            }
         }
-        .padding(.vertical, Tokens.Dimension.space12)
-        .padding(.horizontal, Tokens.Dimension.space16)
-        .frame(minHeight: 52)
-        .contentShape(Rectangle())
     }
 }
 
@@ -142,8 +170,23 @@ extension ListRow where Trailing == EmptyView {
     }
 }
 
+extension ListRow where Trailing == RowValue {
+    /// A row that shows `value` and a chevron at its end, such as "Language" with "English".
+    /// At the accessibility text sizes the value moves under the title.
+    public init(_ title: LocalizedStringKey, icon: Glyph? = nil, tone: Tone = .standard, value: String) {
+        self.title = title
+        self.icon = icon
+        self.tone = tone
+        trailing = RowValue(value)
+        self.value = value
+    }
+}
+
 /// The glyph and the title of a row, which take the row's free width.
 private struct RowContent: View {
+    /// The side of the glyph before the title, in points.
+    static let glyphSide: CGFloat = 20
+
     let title: LocalizedStringKey
     let icon: Glyph?
     let tone: ListRowTone
@@ -153,7 +196,7 @@ private struct RowContent: View {
     var body: some View {
         HStack(spacing: Tokens.Dimension.space12) {
             if let icon {
-                GlyphView(icon, side: 20)
+                GlyphView(icon, side: Self.glyphSide)
                     .foregroundStyle(iconColor)
                     .accessibilityHidden(true)
             }
@@ -352,6 +395,11 @@ public struct CheckRow: View {
         .preferredColorScheme(.dark)
 }
 
+#Preview("Accessibility size") {
+    GroupedSectionPreview()
+        .dynamicTypeSize(.accessibility3)
+}
+
 private struct GroupedSectionPreview: View {
     @State private var reminders = true
     @State private var sounds = false
@@ -363,7 +411,7 @@ private struct GroupedSectionPreview: View {
             VStack(spacing: Tokens.Dimension.space24) {
                 GroupedSection("Settings", icon: .gear, trailing: "5") {
                     Button {} label: {
-                        ListRow("Theme", icon: .theme) { RowValue("System") }
+                        ListRow("Theme", icon: .theme, value: "System")
                     }
                     .buttonStyle(.plain)
                     Button {} label: {
@@ -392,7 +440,7 @@ private struct GroupedSectionPreview: View {
                 }
                 GroupedSection("Disabled") {
                     Button {} label: {
-                        ListRow("Theme", icon: .theme) { RowValue("System") }
+                        ListRow("Theme", icon: .theme, value: "System")
                     }
                     .buttonStyle(.plain)
                     ToggleRow("Reminders", icon: .gear, isOn: $reminders)
