@@ -624,6 +624,17 @@
         }
       }
     },
+    "Guitar practice" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гра на гітарі"
+          }
+        }
+      }
+    },
     "Habits" : {
       "comment" : "The name of the page that lists the habits.",
       "localizations" : {
@@ -734,6 +745,17 @@
         }
       }
     },
+    "No sweets" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без солодкого"
+          }
+        }
+      }
+    },
     "On Day, each tap adds one step. Long press a row to correct today’s value." : {
       "comment" : "The text of the second step in the How to use guide. Day is the name of a page.",
       "localizations" : {
@@ -789,6 +811,28 @@
         }
       }
     },
+    "Reading" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читання"
+          }
+        }
+      }
+    },
+    "Run" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Біг"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "The settings button in the top bar, and the title of the settings sheet.",
       "localizations" : {
@@ -822,6 +866,17 @@
         }
       }
     },
+    "Stretching" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розтяжка"
+          }
+        }
+      }
+    },
     "Swipe between screens" : {
       "comment" : "The title of the fifth step in the How to use guide.",
       "localizations" : {
@@ -851,6 +906,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Торкайтеся +, щоб рахувати"
+          }
+        }
+      }
+    },
+    "Teeth 2×" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зуби 2×"
           }
         }
       }
@@ -896,6 +962,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Vitamins" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаміни"
+          }
+        }
+      }
+    },
+    "Wake up on time" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокинутися вчасно"
+          }
+        }
+      }
+    },
+    "Water" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вода"
           }
         }
       }

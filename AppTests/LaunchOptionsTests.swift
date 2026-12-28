@@ -73,12 +73,17 @@ private let app = "/Applications/Lanity.app/Lanity"
     #expect(BuildConfiguration.current == .debug)
 }
 
-@Test func theDemoSeedAddsSyntheticHabitsWithAHistory() async throws {
+@Test func theDemoSeedAddsSevenActiveAndTwoArchivedSyntheticHabits() async throws {
     let store = try LocalDatabase.inMemory()
     let today = Day(year: 2026, month: 12, day: 23)
-    try await DemoHabits.add(to: store, today: today, at: Date(timeIntervalSince1970: 1_798_018_860))
+    let moment = Date(timeIntervalSince1970: 1_798_018_860)
+    try await DemoHabits.add(to: store, today: today, at: moment)
     let habits = try await store.habits()
-    #expect(habits.count == 4)
-    #expect(habits.allSatisfy { $0.history.storedValue(on: today.adding(days: -1)) >= 0 })
-    #expect(habits.contains { $0.history.storedValue(on: today) > 0 })
+    let active = habits.filter { !$0.habit.isArchived }
+    let archived = habits.filter(\.habit.isArchived)
+    #expect(active.count == 7)
+    #expect(archived.count == 2)
+    #expect(active.allSatisfy { $0.history.storedValue(on: today.adding(days: -1)) >= 0 })
+    #expect(active.contains { $0.history.storedValue(on: today) > 0 })
+    #expect(archived.allSatisfy { ($0.habit.archivedAt ?? .distantFuture) < moment })
 }
