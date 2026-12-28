@@ -46,6 +46,7 @@ final class AppSettings {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let store: (any HabitStoring)?
+    @ObservationIgnored private let calendar: Calendar
 
     static let themeKey = "theme"
 
@@ -60,42 +61,61 @@ final class AppSettings {
          calendar: Calendar = .current) {
         self.defaults = defaults
         self.store = store
+        self.calendar = calendar
         theme = defaults.string(forKey: Self.themeKey).flatMap(Theme.init(rawValue:)) ?? .system
         calendarSettings = CalendarSettings.defaults(for: calendar)
     }
 
-    /// Reads the calendar settings from the store. Keeps the current ones when there is no
+    /// Reads the calendar settings from the store. A first weekday the user never chose is the
+    /// first weekday of this model's calendar. Keeps the current settings when there is no
     /// store or the store cannot be read.
     func loadCalendarSettings() async {
         guard let store else { return }
         do {
-            calendarSettings = try await store.calendarSettings()
+            calendarSettings = try await store.calendarSettings(for: calendar)
         } catch {
             Self.logger.error("The calendar settings could not be read: \(String(describing: error), privacy: .public)")
         }
     }
 
-    /// Sets the hour a new day starts, from 0 to 6, and saves it to the store.
+    /// Sets the hour a new day starts, from 0 to 6, and saves only the hour to the store, so a
+    /// first weekday the user never chose keeps following the device's calendar.
     func setDayBoundaryHour(_ hour: Int) async {
         await setCalendarSettings(CalendarSettings(dayBoundaryHour: hour,
-                                                   firstWeekday: calendarSettings.firstWeekday))
+                                                   firstWeekday: calendarSettings.firstWeekday),
+                                  saving: .dayBoundaryHour)
     }
 
-    /// Sets the first day of the week and saves it to the store.
+    /// Sets the first day of the week and saves it to the store as the user's choice.
     func setFirstWeekday(_ weekday: Weekday) async {
         await setCalendarSettings(CalendarSettings(dayBoundaryHour: calendarSettings.dayBoundaryHour,
-                                                   firstWeekday: weekday))
+                                                   firstWeekday: weekday),
+                                  saving: .all)
     }
 
-    /// Applies `settings` at once, then saves them to the store. When the store refuses the
-    /// save, the settings before the change apply again, so the app shows what the store keeps.
-    private func setCalendarSettings(_ settings: CalendarSettings) async {
+    /// What a change saves to the store.
+    private enum CalendarSave {
+        /// The hour a new day starts, and nothing else.
+        case dayBoundaryHour
+        /// The hour and the first weekday, the first weekday as the user's choice.
+        case all
+    }
+
+    /// Applies `settings` at once, then saves to the store what `save` names. When the store
+    /// refuses the save, the settings before the change apply again, so the app shows what the
+    /// store keeps.
+    private func setCalendarSettings(_ settings: CalendarSettings, saving save: CalendarSave) async {
         let previous = calendarSettings
         guard settings != previous else { return }
         calendarSettings = settings
         guard let store else { return }
         do {
-            try await store.saveCalendarSettings(settings)
+            switch save {
+            case .dayBoundaryHour:
+                try await store.saveDayBoundaryHour(settings.dayBoundaryHour)
+            case .all:
+                try await store.saveCalendarSettings(settings)
+            }
         } catch {
             Self.logger.error("The calendar settings could not be saved: \(String(describing: error), privacy: .public)")
             if calendarSettings == settings {

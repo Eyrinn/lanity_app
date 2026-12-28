@@ -99,6 +99,24 @@ public final class LocalDatabase: LocalStoring {
                 t.column("firstWeekday", .integer).notNull().check { $0 >= 1 && $0 <= 7 }
             }
         }
+        migrator.registerMigration("v4") { db in
+            // A first weekday the user never chose is stored as null, so the week keeps
+            // following the device's calendar until the user chooses one. SQLite cannot drop
+            // a NOT NULL constraint, so the table is created again and its row copied over.
+            try db.create(table: "new_calendar_settings") { t in
+                t.primaryKey("id", .integer).check { $0 == 1 }
+                t.column("dayBoundaryHour", .integer).notNull()
+                    .check { $0 >= 0 && $0 <= CalendarSettings.latestDayBoundaryHour }
+                // `Weekday.rawValue`: 1 is Sunday, 7 is Saturday. Null while none was chosen.
+                t.column("firstWeekday", .integer).check { $0 == nil || ($0 >= 1 && $0 <= 7) }
+            }
+            try db.execute(sql: """
+                INSERT INTO new_calendar_settings (id, dayBoundaryHour, firstWeekday)
+                SELECT id, dayBoundaryHour, firstWeekday FROM calendar_settings
+                """)
+            try db.drop(table: "calendar_settings")
+            try db.rename(table: "new_calendar_settings", to: "calendar_settings")
+        }
         return migrator
     }
 }

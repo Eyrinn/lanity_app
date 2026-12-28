@@ -8,7 +8,7 @@ import GRDB
 import Testing
 
 /// The number of migrations `LocalDatabase.migrator` registers.
-private let latestMigrationCount = 3
+private let latestMigrationCount = 4
 
 @Test func anInMemoryDatabaseRunsEveryMigration() async throws {
     let database = try LocalDatabase.inMemory()
@@ -56,4 +56,22 @@ private let latestMigrationCount = 3
     #expect(try queue.read { try $0.tableExists("calendar_settings") } == false)
     try LocalDatabase.migrator.migrate(queue)
     #expect(try queue.read { try $0.tableExists("calendar_settings") })
+}
+
+@Test func savedCalendarSettingsKeepTheirFirstWeekdayWhenItBecomesOptional() throws {
+    let queue = try DatabaseQueue()
+    try LocalDatabase.migrator.migrate(queue, upTo: "v3")
+    try queue.write { db in
+        try db.execute(sql: """
+            INSERT INTO calendar_settings (id, dayBoundaryHour, firstWeekday) VALUES (1, 4, 1)
+            """)
+    }
+    try LocalDatabase.migrator.migrate(queue)
+    try queue.read { db in
+        let row = try #require(try Row.fetchOne(db, sql: "SELECT * FROM calendar_settings"))
+        #expect(row["dayBoundaryHour"] as Int == 4)
+        #expect(row["firstWeekday"] as Int? == 1)
+        let firstWeekday = try db.columns(in: "calendar_settings").first { $0.name == "firstWeekday" }
+        #expect(firstWeekday?.isNotNull == false)
+    }
 }

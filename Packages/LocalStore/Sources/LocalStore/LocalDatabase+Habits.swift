@@ -167,16 +167,28 @@ extension LocalDatabase: HabitStoring {
 
     // MARK: Calendar settings
 
-    public func calendarSettings() async throws -> CalendarSettings {
+    public func calendarSettings(for calendar: Calendar) async throws -> CalendarSettings {
         try await writer.read { db in
-            try CalendarSettingsRecord.fetchOne(db)?.settings()
-        } ?? CalendarSettings.defaults(for: .current)
+            try CalendarSettingsRecord.fetchOne(db)?.settings(for: calendar)
+        } ?? CalendarSettings.defaults(for: calendar)
     }
 
     public func saveCalendarSettings(_ settings: CalendarSettings) async throws {
         // Entries store the day they count for, so a new day boundary moves none of them.
         try await writer.write { db in
             try CalendarSettingsRecord(settings).upsert(db)
+        }
+    }
+
+    public func saveDayBoundaryHour(_ hour: Int) async throws {
+        let hour = min(max(hour, 0), CalendarSettings.latestDayBoundaryHour)
+        // A new row has no first weekday, so the week keeps following the device's calendar.
+        // An existing row keeps its first weekday.
+        try await writer.write { db in
+            try db.execute(sql: """
+                INSERT INTO calendar_settings (id, dayBoundaryHour, firstWeekday) VALUES (1, ?, NULL)
+                ON CONFLICT(id) DO UPDATE SET dayBoundaryHour = excluded.dayBoundaryHour
+                """, arguments: [hour])
         }
     }
 

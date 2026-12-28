@@ -69,11 +69,26 @@ public protocol HabitStoring: Sendable {
     func backfillDay(_ day: Day, for id: Habit.ID, to value: Int, today: Day,
                      at moment: Date) async throws
 
-    /// The saved calendar settings. When none were saved, the defaults that
-    /// `CalendarSettings.defaults(for:)` gives for the device's calendar.
-    func calendarSettings() async throws -> CalendarSettings
+    /// The saved calendar settings. An hour never saved reads as 00:00. A first weekday the
+    /// user never chose reads as the first weekday of `calendar`, so the week keeps following
+    /// that calendar until the user chooses one.
+    func calendarSettings(for calendar: Calendar) async throws -> CalendarSettings
 
-    /// Saves the calendar settings in place of the ones saved before. Entries that already
-    /// exist keep the day they were written for.
+    /// Saves the calendar settings in place of the ones saved before, the first weekday as
+    /// the user's choice. Entries that already exist keep the day they were written for.
     func saveCalendarSettings(_ settings: CalendarSettings) async throws
+
+    /// Saves the hour a new day starts, from 0 to 6, and keeps the saved first weekday: a
+    /// first weekday the user never chose stays unchosen. An hour outside 0 to 6 is moved to
+    /// the nearest end of that range. Entries that already exist keep the day they were
+    /// written for.
+    func saveDayBoundaryHour(_ hour: Int) async throws
+}
+
+extension HabitStoring {
+    /// The saved calendar settings, with a first weekday the user never chose read from the
+    /// device's calendar.
+    public func calendarSettings() async throws -> CalendarSettings {
+        try await calendarSettings(for: .current)
+    }
 }
