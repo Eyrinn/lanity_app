@@ -21,6 +21,7 @@ concurrency:
 
 env:
   XCODE_MAJOR: "27"
+  TEST_DEVICE: "iPhone 18 Pro"
 
 defaults:
   run:
@@ -62,15 +63,17 @@ jobs:
       - name: Generate the project
         run: scripts/generate.sh
 
+      # The tests run on one reference phone, so that a result does not depend on which phones
+      # the runner happens to have.
       - name: Choose a simulator
         run: |
-          udid="$(xcrun simctl list devices available --json | jq -r '
+          udid="$(xcrun simctl list devices available --json | jq -r --arg name "$TEST_DEVICE" '
             [.devices | to_entries | sort_by(.key)[]
               | select(.key | contains(".iOS-")) | .value[]
-              | select(.name | startswith("iPhone"))]
+              | select(.name == $name)]
             | last | .udid // empty')"
           if [[ -z "$udid" ]]; then
-            echo "::error title=No iPhone simulator::Xcode $XCODE_MAJOR on this runner has no available iPhone simulator."
+            echo "::error title=No $TEST_DEVICE simulator::Xcode $XCODE_MAJOR on this runner has no available $TEST_DEVICE simulator."
             exit 1
           fi
           xcrun simctl list devices available | grep "$udid"
