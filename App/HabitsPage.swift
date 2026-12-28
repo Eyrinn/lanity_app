@@ -15,7 +15,8 @@ enum HabitsTab: String, CaseIterable, Sendable {
 /// The page to the right of Day: the title, the add button, the Active and Archived tabs with
 /// their counts, a hint, and a row per habit.
 ///
-/// The Active tab lists the active habits in their order, which is also their order on Day.
+/// The Active tab lists the active habits in the store's position order. Day is to list its
+/// habits in the same order once it shows habits; it does not show them yet.
 /// Its list is in edit mode, so each row ends in the system's reorder handle, and a drag on
 /// the handle moves the row at once. VoiceOver also offers Move up and Move down. The Archived tab lists the archived habits, the one archived last
 /// first, each with a Restore button that makes it active again, last among the active habits.
