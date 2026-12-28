@@ -111,6 +111,19 @@ public struct ComponentCatalog: View {
                         ListRow("Delete habit", icon: .trash, tone: .destructive)
                     }
                 }
+                section("Dialogs") {
+                    // A system sheet draws the dialog's background and corners. Here they are
+                    // drawn by hand, so the dialog shows on the page.
+                    InfoDialog("About", closeLabel: "Close", scrolls: false, onClose: {}) {
+                        Text("A dialog that tells something and asks nothing.")
+                            .typography(Tokens.Typography.iOSSubheadline)
+                            .foregroundStyle(Tokens.Theme.textSecondary)
+                    }
+                    .background(
+                        Tokens.Theme.bgSheet,
+                        in: RoundedRectangle(cornerRadius: Tokens.Dimension.radius24, style: .continuous)
+                    )
+                }
                 section("Habit") {
                     HStack(spacing: Tokens.Dimension.space12) {
                         EmojiTile("🦷", size: .medium, tone: .accent)
