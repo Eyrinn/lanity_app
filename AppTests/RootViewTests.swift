@@ -22,7 +22,9 @@ import Testing
 @Test func thePagesBuild() {
     _ = RootView().body
     _ = MoreToComePage().body
-    _ = SettingsSheet().body
+    _ = SettingsSheet(settings: AppSettings(defaults: UserDefaults(suiteName: "RootViewTests")!)).body
+    _ = HowToUseDialog().body
+    _ = AboutDialog().body
 }
 
 @Test func thePagesRunFromMoreToComeThroughDayToHabits() {
