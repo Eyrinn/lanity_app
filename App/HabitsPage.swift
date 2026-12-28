@@ -91,8 +91,7 @@ struct HabitsPage: View {
     private func activeRow(_ habit: HabitSnapshot) -> some View {
         let index = model.active.firstIndex { $0.id == habit.id }
         return HabitListRow(emoji: habit.habit.emoji, tone: .accent, name: habit.habit.name,
-                            nameColor: Tokens.Theme.textPrimary, detail: summaryLine(of: habit),
-                            detailLines: nil) {
+                            nameColor: Tokens.Theme.textPrimary, detail: summaryLine(of: habit)) {
             EmptyView()
         }
         .accessibilityElement(children: .combine)
@@ -108,8 +107,7 @@ struct HabitsPage: View {
 
     private func archivedRow(_ habit: HabitSnapshot) -> some View {
         HabitListRow(emoji: habit.habit.emoji, tone: .neutral, name: habit.habit.name,
-                     nameColor: Tokens.Theme.textSecondary, detail: archivedLines(of: habit),
-                     detailLines: 2) {
+                     nameColor: Tokens.Theme.textSecondary, detail: archivedLines(of: habit)) {
             Button("Restore") { _ = model.restore(habit.id) }
                 .buttonStyle(.tinted(.compact))
                 .accessibilityLabel(Text("Restore \(habit.habit.name)",

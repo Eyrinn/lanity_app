@@ -10,19 +10,17 @@ import SwiftUI
 /// controls in the row, such as the reorder handle, sit on the card too.
 ///
 /// The name stays on one line at every text size and is cut at the end when it does not fit.
-/// The text under it wraps. With a line limit, it is cut at the end after that many lines,
-/// except at the accessibility text sizes, where it wraps without a limit. The emoji tile keeps its size at every text size. VoiceOver reads the name and the
-/// lines as one element; the trailing control is its own element unless the caller hides it.
+/// The text under it wraps and is never cut, so every line the caller gives stays readable at
+/// every text size. The emoji tile keeps its size at every text size. VoiceOver reads the name
+/// and the lines as one element; the trailing control is its own element unless the caller
+/// hides it.
 struct HabitListRow<Trailing: View>: View {
     private let emoji: String
     private let tone: EmojiTile.Tone
     private let name: String
     private let nameColor: Color
     private let detail: String
-    private let detailLines: Int?
     private let trailing: Trailing
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - emoji: The habit's emoji.
@@ -30,17 +28,14 @@ struct HabitListRow<Trailing: View>: View {
     ///   - name: The habit's name.
     ///   - nameColor: The colour of the name.
     ///   - detail: The text under the name. A line break in it starts a new line.
-    ///   - detailLines: The most lines of `detail` shown below the accessibility text sizes, or
-    ///     nil for no limit.
     ///   - trailing: The control at the end of the row.
     init(emoji: String, tone: EmojiTile.Tone, name: String, nameColor: Color, detail: String,
-         detailLines: Int?, @ViewBuilder trailing: () -> Trailing) {
+         @ViewBuilder trailing: () -> Trailing) {
         self.emoji = emoji
         self.tone = tone
         self.name = name
         self.nameColor = nameColor
         self.detail = detail
-        self.detailLines = detailLines
         self.trailing = trailing()
     }
 
@@ -56,7 +51,6 @@ struct HabitListRow<Trailing: View>: View {
                 Text(detail)
                     .typography(Tokens.Typography.iOSFootnote)
                     .foregroundStyle(Tokens.Theme.textSecondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : detailLines)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,13 +90,13 @@ private struct HabitListRowPreview: View {
     var body: some View {
         VStack(spacing: Tokens.Dimension.space8) {
             HabitListRow(emoji: "🏃", tone: .accent, name: "Run", nameColor: Tokens.Theme.textPrimary,
-                         detail: "Tue, Sat · 1 time · 2 of 2 a week", detailLines: nil) {
+                         detail: "Tue, Sat · 1 time · 2 of 2 a week") {
                 EmptyView()
             }
             .background(HabitCard.background)
             HabitListRow(emoji: "🎸", tone: .neutral, name: "Guitar practice",
                          nameColor: Tokens.Theme.textSecondary,
-                         detail: "20 minutes a day\nArchived Nov 30", detailLines: 2) {
+                         detail: "20 minutes a day\nArchived Nov 30") {
                 Button("Restore") {}
                     .buttonStyle(.tinted(.compact))
             }

@@ -72,16 +72,32 @@ final class HabitsPageTests: XCTestCase {
         // At this text size the summary of Reading needs more than one line.
         let app = launch(tab: "archived", textSize: "UICTContentSizeCategoryXXXL")
 
-        // An archived row shows two lines under the name.
-        let guitar = cell(of: "Guitar practice", in: app)
-        XCTAssertTrue(guitar.waitForExistence(timeout: 10), "The Guitar practice row is not shown.")
-        let twoLines = guitar.frame.height
+        // The archived row of No sweets shows two lines under the name: its daily goal and the
+        // day it was archived, each on one line.
+        let sweets = cell(of: "No sweets", in: app)
+        XCTAssertTrue(sweets.waitForExistence(timeout: 10), "The No sweets row is not shown.")
+        let twoLines = sweets.frame.height
         app.buttons["Active · 7"].tap()
 
         let reading = cell(of: "Reading", in: app)
         XCTAssertTrue(reading.waitForExistence(timeout: 5), "The Reading row is not shown.")
         XCTAssertGreaterThanOrEqual(reading.frame.height, twoLines - 1,
                                     "The summary of Reading is cut to one line.")
+    }
+
+    @MainActor
+    func testTheArchiveDateStaysWhenTheDailyGoalOfAnArchivedHabitWraps() throws {
+        // At this text size the daily goal of Guitar practice needs two lines beside its
+        // Restore button, and the daily goal of No sweets needs one.
+        let app = launch(tab: "archived", textSize: "UICTContentSizeCategoryXXXL")
+
+        let guitar = cell(of: "Guitar practice", in: app)
+        let sweets = cell(of: "No sweets", in: app)
+        XCTAssertTrue(guitar.waitForExistence(timeout: 10), "The Guitar practice row is not shown.")
+        XCTAssertTrue(sweets.exists, "The No sweets row is not shown.")
+        keepScreenshot(of: app, named: "habits-archived-xxxl")
+        XCTAssertGreaterThan(guitar.frame.height, sweets.frame.height + 1,
+                             "The archive date of Guitar practice is cut off under its daily goal.")
     }
 
     /// Opens the app on Habits with the demo habits in English, on `tab`, at `textSize` when
