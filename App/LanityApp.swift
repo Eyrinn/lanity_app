@@ -68,9 +68,14 @@ struct LanityApp: App {
                 Task { await reminders.rebuild() }
             case .background:
                 reminders.rebuildBeforeSuspension()
+                ReminderRefresh.schedule()
             default:
                 break
             }
+        }
+        .backgroundTask(.appRefresh(ReminderRefresh.taskIdentifier)) {
+            ReminderRefresh.schedule()
+            await reminders.rebuild()
         }
     }
 

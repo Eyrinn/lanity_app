@@ -234,3 +234,19 @@ private func eventually(_ condition: @MainActor () async -> Bool) async throws -
     ReminderTaps(pageRequest: request).openDay()
     #expect(request.page == .day)
 }
+
+// MARK: Refresh
+
+@MainActor
+@Test func theAppIsAllowedToRunTheBackgroundRefresh() {
+    let info = Bundle.main.infoDictionary
+    #expect(info?["BGTaskSchedulerPermittedIdentifiers"] as? [String]
+            == [ReminderRefresh.taskIdentifier])
+    #expect(info?["UIBackgroundModes"] as? [String] == ["fetch"])
+}
+
+@Test func theNextRefreshIsADayLaterAtTheEarliest() {
+    let request = ReminderRefresh.request(after: moment(10))
+    #expect(request.identifier == ReminderRefresh.taskIdentifier)
+    #expect(request.earliestBeginDate == moment(10).addingTimeInterval(24 * 60 * 60))
+}
