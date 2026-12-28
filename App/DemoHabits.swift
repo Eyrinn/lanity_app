@@ -6,8 +6,9 @@
 import Core
 import Foundation
 
-/// Invented habits for `-seed demo` in a Debug build: seven active habits with two weeks of
-/// history and reminders, and two archived ones. None of it is anybody's real data.
+/// Invented habits for `-seed demo` in a Debug build: the active and archived habits of
+/// `samples`, each active one with a history of `historyDays` days and the reminders its sample
+/// gives. None of it is anybody's real data.
 ///
 /// The names are in the app's language, so the demo shows the page as a person who speaks it
 /// would see it.
