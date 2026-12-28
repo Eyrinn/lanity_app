@@ -5,7 +5,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The How to use dialog: five cards, each a step of a short guide to the app.
+/// The How to use dialog: a short guide to the app, one card for each entry of `steps`.
 struct HowToUseDialog: View {
     /// One card of the guide.
     struct Step: Identifiable {
