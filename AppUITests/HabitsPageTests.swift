@@ -45,8 +45,7 @@ final class HabitsPageTests: XCTestCase {
     func testDraggingTheHandleOfTheThirdHabitMovesItToTheTop() throws {
         let app = launch(tab: "active")
 
-        // The list cells are found with a narrow query once the tab is on the screen. A search
-        // through every element of the app is slow while the list is in edit mode.
+        // Wait for the tab, then find the rows as list cells, as the other tests of the page do.
         XCTAssertTrue(app.buttons["Active · 7"].waitForExistence(timeout: 10), "The Active tab is not shown.")
         let third = cell(of: "Wake up on time", in: app)
         let first = cell(of: "Teeth 2×", in: app)
