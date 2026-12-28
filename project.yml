@@ -42,6 +42,19 @@ targets:
       - package: Core
       - package: LocalStore
       - package: DesignSystem
+    # The Info.plist keys that have no build setting. XcodeGen writes them to App/Info.plist,
+    # and Xcode adds the INFOPLIST_KEY settings below to them.
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The background refresh that keeps the reminders filled. The identifier is the one in
+        # App/ReminderRefresh.swift.
+        BGTaskSchedulerPermittedIdentifiers:
+          - app.lanity.ios.reminder-refresh
+        UIBackgroundModes:
+          - fetch
     # Settings for this machine only, such as DEVELOPMENT_TEAM. The settings below override
     # the file, so it cannot change the bundle identifier or the other values set here.
     configFiles:

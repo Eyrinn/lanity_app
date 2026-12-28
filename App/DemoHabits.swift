@@ -6,7 +6,7 @@
 import Core
 import Foundation
 
-/// Invented habits with two weeks of history, for `-seed demo` in a Debug build. None of it
+/// Invented habits with reminders and two weeks of history, for `-seed demo` in a Debug build. None of it
 /// is anybody's real data.
 enum DemoHabits {
     private struct Sample {
@@ -19,17 +19,23 @@ enum DemoHabits {
         let pastValues: [Int]
         /// The number of taps already recorded today.
         let tapsToday: Int
+        /// The hours of its reminders.
+        let reminderHours: [Int]
     }
 
     private static let samples = [
         Sample(name: "Drink water", emoji: "💧", unit: "glasses", dailyGoal: 8,
-               weekdays: Set(Weekday.allCases), pastValues: [8, 6, 8, 8, 3, 8, 7], tapsToday: 3),
+               weekdays: Set(Weekday.allCases), pastValues: [8, 6, 8, 8, 3, 8, 7], tapsToday: 3,
+               reminderHours: [9, 11, 13, 15, 17, 19]),
         Sample(name: "Read", emoji: "📖", unit: "pages", dailyGoal: 1,
-               weekdays: Set(Weekday.allCases), pastValues: [1, 1, 0, 1], tapsToday: 1),
+               weekdays: Set(Weekday.allCases), pastValues: [1, 1, 0, 1], tapsToday: 1,
+               reminderHours: [21]),
         Sample(name: "Stretch", emoji: "🤸", unit: "times", dailyGoal: 2,
-               weekdays: [.monday, .wednesday, .friday], pastValues: [2, 1, 2], tapsToday: 0),
+               weekdays: [.monday, .wednesday, .friday], pastValues: [2, 1, 2], tapsToday: 0,
+               reminderHours: [8]),
         Sample(name: "Walk", emoji: "🚶", unit: "times", dailyGoal: 1,
-               weekdays: [.tuesday, .thursday, .saturday, .sunday], pastValues: [1, 0], tapsToday: 0),
+               weekdays: [.tuesday, .thursday, .saturday, .sunday], pastValues: [1, 0], tapsToday: 0,
+               reminderHours: [12, 18]),
     ]
 
     /// The number of past days each habit has a history for.
@@ -43,7 +49,10 @@ enum DemoHabits {
         for sample in samples {
             let goals = try HabitGoals(dailyGoal: sample.dailyGoal, weekdays: sample.weekdays)
             let draft = try HabitDraft(name: sample.name, emoji: sample.emoji, unit: sample.unit,
-                                       goals: goals)
+                                       goals: goals, remindersEnabled: true,
+                                       reminders: sample.reminderHours.compactMap {
+                                           ReminderTime(hour: $0, minute: 0)
+                                       })
             let id = try await store.createHabit(draft, on: firstDay, at: moment)
             for offset in 0..<historyDays {
                 let day = firstDay.adding(days: offset)

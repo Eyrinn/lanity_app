@@ -49,6 +49,7 @@ final class AppSettings {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let store: (any HabitStoring)?
     @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private var hasReadCalendarSettings = false
 
     static let themeKey = "theme"
 
@@ -75,9 +76,17 @@ final class AppSettings {
         guard let store else { return }
         do {
             calendarSettings = try await store.calendarSettings(for: calendar)
+            hasReadCalendarSettings = true
         } catch {
             Self.logger.error("The calendar settings could not be read: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    /// Reads the calendar settings from the store unless they were read before. For work that
+    /// can start before the first page is shown, or with no page at all.
+    func loadCalendarSettingsIfNeeded() async {
+        guard !hasReadCalendarSettings else { return }
+        await loadCalendarSettings()
     }
 
     /// Sets the hour a new day starts, from 0 to 6, and saves only the hour to the store, so a

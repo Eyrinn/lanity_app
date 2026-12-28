@@ -392,6 +392,23 @@
         }
       }
     },
+    "Today: %lld / %lld %@" : {
+      "comment" : "The text of a reminder: the day's value, the daily goal, and the unit the user typed, such as \"Today: 3 / 8 glasses\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today: %1$lld / %2$lld %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні: %1$lld / %2$lld %3$@"
+          }
+        }
+      }
+    },
     "Version %@ (%@)" : {
       "comment" : "The app's version and its build in the About Lanity dialog, such as \"Version 1.0 (1)\".",
       "localizations" : {
