@@ -16,8 +16,8 @@ enum HabitsTab: String, CaseIterable, Sendable {
 /// their counts, a hint, and a row per habit.
 ///
 /// The Active tab lists the active habits in their order, which is also their order on Day.
-/// A long press on a row lifts it, and a drag puts it in a new place; VoiceOver offers Move up
-/// and Move down instead. The Archived tab lists the archived habits, the one archived last
+/// Its list is in edit mode, so each row ends in the system's reorder handle, and a drag on
+/// the handle moves the row at once. VoiceOver also offers Move up and Move down. The Archived tab lists the archived habits, the one archived last
 /// first, each with a Restore button that makes it active again, last among the active habits.
 /// A tab with no habits shows an empty state in place of the hint and the rows.
 ///
@@ -68,7 +68,7 @@ struct HabitsPage: View {
             case .active:
                 ForEach(model.active) { habit in
                     activeRow(habit)
-                        .pageRow()
+                        .habitRow()
                 }
                 .onMove { offsets, destination in
                     _ = model.move(fromOffsets: offsets, toOffset: destination)
@@ -76,10 +76,11 @@ struct HabitsPage: View {
             case .archived:
                 ForEach(model.archived) { habit in
                     archivedRow(habit)
-                        .pageRow()
+                        .habitRow()
                 }
             }
         }
+        .environment(\.editMode, .constant(tab == .active ? .active : .inactive))
         .listStyle(.plain)
         .listRowSpacing(Tokens.Dimension.space8)
         .environment(\.defaultMinListRowHeight, 0)
@@ -92,7 +93,7 @@ struct HabitsPage: View {
         return HabitListRow(emoji: habit.habit.emoji, tone: .accent, name: habit.habit.name,
                             nameColor: Tokens.Theme.textPrimary, detail: summaryLine(of: habit),
                             detailLines: 1) {
-            DragHandle()
+            EmptyView()
         }
         .accessibilityElement(children: .combine)
         .accessibilityActions {
@@ -248,6 +249,13 @@ private extension View {
         listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
+    }
+
+    /// A habit's row of the page's list: no insets and no separator, on its card.
+    func habitRow() -> some View {
+        listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .listRowBackground(HabitCard.background)
     }
 
     /// The hint under the tabs.

@@ -41,6 +41,32 @@ final class HabitsPageTests: XCTestCase {
         keepScreenshot(of: app, named: "habits-restored")
     }
 
+    @MainActor
+    func testDraggingTheHandleOfTheThirdHabitMovesItToTheTop() throws {
+        let app = launch(tab: "active")
+
+        let third = row(named: "Wake up on time", in: app)
+        let first = row(named: "Teeth 2×", in: app)
+        XCTAssertTrue(third.waitForExistence(timeout: 10), "The Wake up on time row is not shown.")
+        XCTAssertLessThan(first.frame.minY, third.frame.minY, "Teeth 2× is not above Wake up on time.")
+
+        // The handle sits at the end of the row. The finger goes down on it and moves at once,
+        // with no long press first.
+        let window = app.windows.firstMatch
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let handleX = window.frame.maxX - 50
+        let start = origin.withOffset(CGVector(dx: handleX, dy: third.frame.midY))
+        let end = origin.withOffset(CGVector(dx: handleX, dy: first.frame.minY))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+
+        let deadline = Date().addingTimeInterval(5)
+        while third.frame.minY > first.frame.minY, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        XCTAssertLessThan(third.frame.minY, first.frame.minY,
+                          "Wake up on time did not move above Teeth 2× when its handle was dragged.")
+    }
+
     /// Opens the app on Habits with the demo habits in English, on `tab`.
     @MainActor
     private func launch(tab: String) -> XCUIApplication {

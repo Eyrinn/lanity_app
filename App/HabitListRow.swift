@@ -6,7 +6,8 @@ import DesignSystem
 import SwiftUI
 
 /// One habit on the Habits page: its emoji on a tile, its name, a line or two about it, and a
-/// trailing control, on a card.
+/// trailing control. The list draws the card behind the row (`HabitCard`), so the list's own
+/// controls in the row, such as the reorder handle, sit on the card too.
 ///
 /// The name stays on one line at every text size and is cut at the end when it does not fit.
 /// The lines under it are cut the same way, except at the accessibility text sizes, where they
@@ -64,25 +65,19 @@ struct HabitListRow<Trailing: View>: View {
         .padding(.vertical, Tokens.Dimension.space12)
         .padding(.leading, Tokens.Dimension.space12)
         .padding(.trailing, Tokens.Dimension.space16)
-        .background(Tokens.Theme.bgElevated, in: Self.card)
-        .contentShape(.dragPreview, Self.card)
-    }
-
-    private static var card: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Tokens.Dimension.radius20, style: .continuous)
+        .contentShape(.dragPreview, HabitCard.shape)
     }
 }
 
-/// The drag handle at the end of an active habit's row. It only shows that the row can be
-/// dragged, so VoiceOver skips it.
-struct DragHandle: View {
-    var body: some View {
-        Glyph.line3Horizontal.image
-            .resizable()
-            .scaledToFit()
-            .frame(width: 20, height: 20)
-            .foregroundStyle(Tokens.Theme.iconSecondary)
-            .accessibilityHidden(true)
+/// The card behind a habit's row.
+enum HabitCard {
+    static var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Tokens.Dimension.radius20, style: .continuous)
+    }
+
+    /// The card as a list row's background.
+    static var background: some View {
+        shape.fill(Tokens.Theme.bgElevated)
     }
 }
 
@@ -101,14 +96,16 @@ private struct HabitListRowPreview: View {
         VStack(spacing: Tokens.Dimension.space8) {
             HabitListRow(emoji: "🏃", tone: .accent, name: "Run", nameColor: Tokens.Theme.textPrimary,
                          detail: "Tue, Sat · 1 time · 2 of 2 a week", detailLines: 1) {
-                DragHandle()
+                EmptyView()
             }
+            .background(HabitCard.background)
             HabitListRow(emoji: "🎸", tone: .neutral, name: "Guitar practice",
                          nameColor: Tokens.Theme.textSecondary,
                          detail: "20 minutes a day\nArchived Nov 30", detailLines: 2) {
                 Button("Restore") {}
                     .buttonStyle(.tinted(.compact))
             }
+            .background(HabitCard.background)
         }
         .padding(Tokens.Dimension.space24)
         .background(Tokens.Theme.bgCanvas)
