@@ -18,6 +18,61 @@
         }
       }
     },
+    "About Lanity" : {
+      "comment" : "The settings row that opens the dialog about the app, and the title of that dialog.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Про Lanity"
+          }
+        }
+      }
+    },
+    "Add a habit" : {
+      "comment" : "The title of the first step in the How to use guide.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте звичку"
+          }
+        }
+      }
+    },
+    "An open-source app for organizing everyday life. This first version is a habit tracker. Everything stays on this iPhone: no account, no sync, no ads." : {
+      "comment" : "What the app is, in the About Lanity dialog.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунок з відкритим кодом для організації повсякденного життя. Ця перша версія — трекер звичок. Усе залишається на цьому iPhone: без акаунта, без синхронізації, без реклами."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "What VoiceOver reads for the button that closes a dialog.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрити"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "The dark theme, an option of the theme control in the settings sheet.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темна"
+          }
+        }
+      }
+    },
     "Day" : {
       "comment" : "The name of the page that shows today's habits.",
       "localizations" : {
@@ -40,6 +95,61 @@
         }
       }
     },
+    "Done moves down" : {
+      "comment" : "The title of the third step in the How to use guide.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконане опускається вниз"
+          }
+        }
+      }
+    },
+    "First day of week" : {
+      "comment" : "The settings row and menu that pick the day each week starts on.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перший день тижня"
+          }
+        }
+      }
+    },
+    "Fix a past day" : {
+      "comment" : "The title of the fourth step in the How to use guide.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виправте минулий день"
+          }
+        }
+      }
+    },
+    "Free software: you can read, change and share its code." : {
+      "comment" : "The note at the bottom of the About Lanity dialog.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вільне програмне забезпечення: ви можете читати, змінювати й поширювати його код."
+          }
+        }
+      }
+    },
+    "General" : {
+      "comment" : "The section of the settings sheet with the language, the hour a new day starts and the first day of the week.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загальні"
+          }
+        }
+      }
+    },
     "Habits" : {
       "comment" : "The name of the page that lists the habits.",
       "localizations" : {
@@ -47,6 +157,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Звички"
+          }
+        }
+      }
+    },
+    "Habits are one screen to the right of Day; what’s coming is one screen to the left." : {
+      "comment" : "The text of the fifth step in the How to use guide. Habits and Day are the names of pages.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Звички» — один екран праворуч від «Дня»; те, що з’явиться далі, — один екран ліворуч."
+          }
+        }
+      }
+    },
+    "Help" : {
+      "comment" : "The section of the settings sheet with the How to use and About Lanity dialogs.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Довідка"
+          }
+        }
+      }
+    },
+    "How to use" : {
+      "comment" : "The settings row that opens the short guide, and the title of that guide.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як користуватися"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "comment" : "The settings row that shows the app's language and opens the system Settings.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова"
           }
         }
       }
@@ -62,6 +216,28 @@
         }
       }
     },
+    "License" : {
+      "comment" : "The row in the About Lanity dialog that opens the text of the app's license in the browser.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліцензія"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "The light theme, an option of the theme control in the settings sheet.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Світла"
+          }
+        }
+      }
+    },
     "More to come" : {
       "comment" : "The title and the name of the page for the sections still to come.",
       "localizations" : {
@@ -69,6 +245,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Далі буде"
+          }
+        }
+      }
+    },
+    "New day starts at" : {
+      "comment" : "The settings row and menu that pick the hour, from 00:00 to 06:00, at which a new day starts.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий день починається о"
+          }
+        }
+      }
+    },
+    "On Day, each tap adds one step. Long press a row to correct today’s value." : {
+      "comment" : "The text of the second step in the How to use guide. Day is the name of a page.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На екрані «День» кожен дотик додає один крок. Утримуйте рядок, щоб виправити сьогоднішнє значення."
+          }
+        }
+      }
+    },
+    "On Habits, tap + and set the goal, the days and a weekly quota." : {
+      "comment" : "The text of the first step in the How to use guide. Habits is the name of a page.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На екрані «Звички» торкніться + і задайте мету, дні та тижневу норму."
+          }
+        }
+      }
+    },
+    "Open a habit and tap Mark a past day. Such entries are marked as backfilled." : {
+      "comment" : "The text of the fourth step in the How to use guide. Mark a past day is the name of a button.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте звичку й торкніться «Позначити минулий день». Такі записи позначаються як додані пізніше."
+          }
+        }
+      }
+    },
+    "Opens the system Settings, where the language is chosen." : {
+      "comment" : "What VoiceOver reads after the language row in the settings sheet.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває системні Параметри, де обирають мову."
           }
         }
       }
@@ -91,6 +322,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Налаштування"
+          }
+        }
+      }
+    },
+    "Source code" : {
+      "comment" : "The row in the About Lanity dialog that opens the app's public repository in the browser.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вихідний код"
+          }
+        }
+      }
+    },
+    "Steps logged before the new day starts count for the previous day." : {
+      "comment" : "The note under the general settings, about the hour a new day starts.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кроки, записані до початку нового дня, зараховуються до попереднього дня."
+          }
+        }
+      }
+    },
+    "Swipe between screens" : {
+      "comment" : "The title of the fifth step in the How to use guide.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гортайте між екранами"
+          }
+        }
+      }
+    },
+    "System" : {
+      "comment" : "The theme that follows the device's appearance, an option of the theme control in the settings sheet.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системна"
+          }
+        }
+      }
+    },
+    "Tap + to count" : {
+      "comment" : "The title of the second step in the How to use guide.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкайтеся +, щоб рахувати"
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "comment" : "The section of the settings sheet that picks the theme, and what VoiceOver reads for its control.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)" : {
+      "comment" : "The app's version and its build in the About Lanity dialog, such as \"Version 1.0 (1)\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія %1$@ (%2$@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "When a habit reaches today’s goal, it moves to Done." : {
+      "comment" : "The text of the third step in the How to use guide. Done is the group of habits whose goal for today is reached.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли звичка досягає сьогоднішньої мети, вона переходить у «Виконано»."
           }
         }
       }
