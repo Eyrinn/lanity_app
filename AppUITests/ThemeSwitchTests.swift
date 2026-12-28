@@ -38,10 +38,9 @@ final class ThemeSwitchTests: XCTestCase {
         try waitUntil(app, isDark: true, named: "page-dark-at-once")
 
         // After a restart the app opens dark on a light device.
-        // The new launch starts only once the old process is gone, and a busy machine can take
-        // longer than a first launch to show the sheet again.
-        app.terminate()
-        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10), "The app did not stop.")
+        // A launch of a running app stops it first, as when each test opens the app, so the app
+        // starts again from what it saved. A busy machine can take longer than a first launch
+        // to show the sheet again.
         app.launch()
         XCTAssertTrue(app.buttons["Dark"].waitForExistence(timeout: 30), "The settings sheet is not on the screen.")
         try waitUntil(app, isDark: true, named: "sheet-dark-after-restart")
