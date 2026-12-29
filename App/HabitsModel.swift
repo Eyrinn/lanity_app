@@ -11,9 +11,10 @@ import OSLog
 /// and its habit editor make to them: a new order of the active habits, an archived habit
 /// restored, and a habit created, changed, archived or deleted.
 ///
-/// The model follows the store: it shows the habits the store reported last. A change shows
-/// at once, and the store's next report confirms it. When the store refuses a change, the
-/// model shows the habits as the store holds them again.
+/// The model follows the store: it shows the habits the store reported last. A new order, a
+/// restored habit, an archived habit and a deleted habit show at once, and the store's next
+/// report confirms them. A created or changed habit shows only with the store's next report.
+/// When the store refuses a change, the model shows the habits as the store holds them again.
 @MainActor
 @Observable
 final class HabitsModel {
