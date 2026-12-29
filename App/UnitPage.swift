@@ -9,8 +9,8 @@ import SwiftUI
 /// when it is chosen, and Custom, which shows a field for the user's own unit.
 ///
 /// A choice applies to the editor at once. A custom unit is cut at 12 characters, and a counter
-/// beside the field shows how many are typed. While the field is empty, the habit keeps the unit
-/// it had. Back returns to the editor.
+/// beside the field shows how many are typed. While the field is empty, the habit has the unit
+/// it had when the user chose Custom. Back returns to the editor.
 struct UnitPage: View {
     /// The pages the habit editor pushes.
     enum Route: Hashable {

@@ -154,11 +154,22 @@ private let workdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, 
     #expect(form.customUnit == "laps of pool")
     #expect(form.unit == "laps of pool")
     form.setCustomUnit("  ")
-    #expect(form.unit == "laps of pool")
+    #expect(form.unit == "times")
     form.choosePreset("minutes")
     #expect(!form.isCustomUnit)
     #expect(form.unit == "minutes")
     form.chooseCustomUnit()
+    #expect(form.unit == "minutes")
+}
+
+@Test func aCustomUnitDeletedOneCharacterAtATimeGivesBackTheUnitTheHabitHad() {
+    var form = HabitForm(month: december)
+    form.choosePreset("minutes")
+    form.chooseCustomUnit()
+    for text in ["l", "la", "lap", "laps", "lap", "la", "l", ""] {
+        form.setCustomUnit(text)
+    }
+    #expect(form.customUnit.isEmpty)
     #expect(form.unit == "minutes")
 }
 

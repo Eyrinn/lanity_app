@@ -42,6 +42,9 @@ struct HabitForm: Equatable {
     private(set) var isCustomUnit = false
     /// The custom unit as typed, at most `customUnitLimit` characters.
     private(set) var customUnit = ""
+    /// The unit the habit had when the user chose Custom. The habit has it again while the
+    /// custom unit's trimmed text is empty.
+    private var unitBeforeCustom = Self.defaultUnit
     private(set) var dailyGoal = 1
     private(set) var step = 1
     private(set) var weekdays = Set(Weekday.allCases)
@@ -64,6 +67,7 @@ struct HabitForm: Equatable {
         emoji = snapshot.habit.emoji
         name = snapshot.habit.name
         unit = snapshot.habit.unit
+        unitBeforeCustom = snapshot.habit.unit
         isCustomUnit = !HabitSummary.presetUnits.contains(snapshot.habit.unit)
         customUnit = isCustomUnit ? String(snapshot.habit.unit.prefix(Self.customUnitLimit)) : ""
         if let goals = snapshot.history.rule(on: today)?.goals ?? snapshot.history.rules.last?.goals {
@@ -112,18 +116,21 @@ struct HabitForm: Equatable {
 
     /// Chooses a custom unit. The custom unit typed before, if any, becomes the unit again.
     mutating func chooseCustomUnit() {
+        if !isCustomUnit {
+            unitBeforeCustom = unit
+        }
         isCustomUnit = true
         setCustomUnit(customUnit)
     }
 
     /// Sets the custom unit to `text`, cut at `customUnitLimit` characters. While the trimmed
-    /// text is empty, the habit keeps the unit it had.
+    /// text is empty, the habit has the unit it had when the user chose Custom, however the
+    /// text became empty.
     mutating func setCustomUnit(_ text: String) {
         customUnit = String(text.prefix(Self.customUnitLimit))
+        guard isCustomUnit else { return }
         let trimmed = customUnit.trimmingCharacters(in: .whitespacesAndNewlines)
-        if isCustomUnit && !trimmed.isEmpty {
-            unit = trimmed
-        }
+        unit = trimmed.isEmpty ? unitBeforeCustom : trimmed
     }
 
     // MARK: - Goal
