@@ -677,6 +677,17 @@
         }
       }
     },
+    "Back" : {
+      "comment" : "What VoiceOver reads for the button that goes back to the previous page, such as from Unit to the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "The button that closes the delete confirmation and keeps the habit.",
       "localizations" : {
