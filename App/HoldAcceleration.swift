@@ -5,12 +5,14 @@
 /// How far one press of a stepper's plus or minus moves its value, so that a held button moves
 /// the value faster the longer it is held.
 ///
-/// A held button repeats its press at one constant rate. Presses in the same direction that
-/// follow each other within `repeatGap` count as one hold: the first `slowPresses` of them move
-/// the value by 1, the next ones up to `fastPresses` by 10, and every later one by 100. A move
-/// of 10 or 100 lands on a multiple of that size, so a held plus passes through round numbers.
-/// A press after a longer pause, or in the other direction, starts again at 1, so separate taps
-/// move the value by 1 each.
+/// A held button repeats its press at one constant rate. The stepper calls `press()` when a
+/// finger touches it and `release()` when the finger lifts. Presses in the same direction
+/// during one touch, each within `repeatGap` of the one before, count as one hold: the first
+/// `slowPresses` of them move the value by 1, the next ones up to `fastPresses` by 10, and
+/// every later one by 100. A move of 10 or 100 lands on a multiple of that size, so a held plus
+/// passes through round numbers. A press after a longer pause, in the other direction, or with
+/// no finger on the stepper starts again at 1. Separate taps are separate touches, so they move
+/// the value by 1 each, however quick they are.
 struct HoldAcceleration {
     /// The longest pause between two presses of one hold. A held button repeats its press about
     /// ten times a second.
@@ -21,9 +23,22 @@ struct HoldAcceleration {
     /// by 100. Before them, and after the slow presses, a press moves it by 10.
     static let fastPresses = 25
 
+    private var isTouched = false
     private var lastPress: ContinuousClock.Instant?
     private var lastDirection = 0
     private var presses = 0
+
+    /// A finger touched the stepper: the presses until `release()` can make one hold.
+    mutating func press() {
+        isTouched = true
+    }
+
+    /// The finger lifted from the stepper: the next press starts again at 1.
+    mutating func release() {
+        isTouched = false
+        lastPress = nil
+        presses = 0
+    }
 
     /// The value a press moves `value` to, kept in `range`.
     ///
@@ -37,7 +52,7 @@ struct HoldAcceleration {
                         in range: ClosedRange<Int>) -> Int {
         guard direction != 0 else { return value }
         let sign = direction > 0 ? 1 : -1
-        if let lastPress, sign == lastDirection, instant - lastPress <= Self.repeatGap {
+        if isTouched, let lastPress, sign == lastDirection, instant - lastPress <= Self.repeatGap {
             presses += 1
         } else {
             presses = 1

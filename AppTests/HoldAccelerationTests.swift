@@ -29,8 +29,15 @@ private func hold(from value: Int, direction: Int = 1, presses: Int,
     #expect(values.last == 31)
 }
 
+@Test func quickSeparateTapsMoveTheValueByOneEach() {
+    var acceleration = HoldAcceleration()
+    let values = hold(from: 1, presses: 14, every: .milliseconds(200), with: &acceleration)
+    #expect(values == Array(2...15))
+}
+
 @Test func aHeldPlusMovesByOneThenByTenThenByAHundred() {
     var acceleration = HoldAcceleration()
+    acceleration.press()
     let values = hold(from: 1, presses: 30, with: &acceleration)
     #expect(Array(values.prefix(10)) == Array(2...11))
     #expect(values[10] == 20)
@@ -41,6 +48,7 @@ private func hold(from value: Int, direction: Int = 1, presses: Int,
 
 @Test func aLongerHoldRaisesTheValueFasterThanAShortOne() {
     var acceleration = HoldAcceleration()
+    acceleration.press()
     let values = hold(from: 1, presses: 60, with: &acceleration)
     let firstSecond = values[9] - 1
     let lastSecond = values[59] - values[49]
@@ -49,6 +57,7 @@ private func hold(from value: Int, direction: Int = 1, presses: Int,
 
 @Test func aHeldPlusStopsAtTheHighestGoal() {
     var acceleration = HoldAcceleration()
+    acceleration.press()
     let values = hold(from: 1, presses: 200, with: &acceleration)
     #expect(values.last == 9999)
     #expect(values.allSatisfy { goalRange.contains($0) })
@@ -56,6 +65,7 @@ private func hold(from value: Int, direction: Int = 1, presses: Int,
 
 @Test func aHeldMinusLandsOnRoundNumbersAndStopsAtOne() {
     var acceleration = HoldAcceleration()
+    acceleration.press()
     let values = hold(from: 1234, direction: -1, presses: 40, with: &acceleration)
     #expect(values[9] == 1224)
     #expect(values[10] == 1220)
@@ -66,6 +76,7 @@ private func hold(from value: Int, direction: Int = 1, presses: Int,
 
 @Test func aPauseOrATurnStartsAgainAtOne() {
     var acceleration = HoldAcceleration()
+    acceleration.press()
     let start = ContinuousClock.now
     let held = hold(from: 1, presses: 15, with: &acceleration, startingAt: start)
     #expect(held.last == 60)
@@ -75,6 +86,19 @@ private func hold(from value: Int, direction: Int = 1, presses: Int,
 
     let turned = acceleration.value(movedFrom: 61, direction: -1, at: start + .milliseconds(3100), in: goalRange)
     #expect(turned == 60)
+}
+
+@Test func liftingTheFingerStartsAgainAtOne() {
+    var acceleration = HoldAcceleration()
+    let start = ContinuousClock.now
+    acceleration.press()
+    let held = hold(from: 1, presses: 15, with: &acceleration, startingAt: start)
+    #expect(held.last == 60)
+
+    acceleration.release()
+    acceleration.press()
+    let tapped = acceleration.value(movedFrom: 60, direction: 1, at: start + .milliseconds(1600), in: goalRange)
+    #expect(tapped == 61)
 }
 
 @Test func noDirectionLeavesTheValue() {

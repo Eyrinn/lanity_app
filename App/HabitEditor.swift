@@ -56,6 +56,9 @@ struct HabitEditor: View {
     /// How far the next press of the daily goal's plus or minus moves it, which grows while
     /// the button is held.
     @State private var dailyGoalHold = HoldAcceleration()
+    /// Whether a finger is on the daily goal's stepper. Separate taps are separate touches, so
+    /// only a held button speeds up.
+    @GestureState private var isDailyGoalTouched = false
     /// Whether the delete confirmation opens once the sheet is on the screen.
     private let confirmsDeleteOnAppear: Bool
     @State private var isDiscardConfirmationPresented = false
@@ -255,6 +258,17 @@ struct HabitEditor: View {
                 StepperRow("Daily goal") {
                     ValueStepper("Daily goal", value: dailyGoal, in: HabitForm.dailyGoalRange)
                         .buttonRepeatBehavior(.enabled)
+                        .simultaneousGesture(
+                            DragGesture(minimumDistance: 0)
+                                .updating($isDailyGoalTouched) { _, isTouched, _ in isTouched = true }
+                        )
+                        .onChange(of: isDailyGoalTouched) { _, isTouched in
+                            if isTouched {
+                                dailyGoalHold.press()
+                            } else {
+                                dailyGoalHold.release()
+                            }
+                        }
                 }
                 Button {
                     isNameFocused = false
