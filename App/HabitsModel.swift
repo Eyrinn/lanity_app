@@ -8,7 +8,8 @@ import Observation
 import OSLog
 
 /// The habits the Habits page lists, as the habit store holds them, and the changes the page
-/// makes to them: a new order of the active habits, and an archived habit restored.
+/// and its habit editor make to them: a new order of the active habits, an archived habit
+/// restored, and a habit created, changed, archived or deleted.
 ///
 /// The model follows the store: it shows the habits the store reported last. A change shows
 /// at once, and the store's next report confirms it. When the store refuses a change, the
@@ -82,6 +83,39 @@ final class HabitsModel {
         let habit = archived.remove(at: index)
         active.append(habit)
         return save { try await $0.restoreHabit(id) }
+    }
+
+    /// Adds a new active habit from `draft`, after the other active habits, with goals that
+    /// take effect on `day`. The returned task saves it, and the store's next report shows it.
+    @discardableResult
+    func create(_ draft: HabitDraft, on day: Day, at moment: Date) -> Task<Void, Never>? {
+        save { _ = try await $0.createHabit(draft, on: day, at: moment) }
+    }
+
+    /// Saves `draft` for the habit `id`. Its name, emoji and unit change for its whole history;
+    /// goals that differ from the ones in force on `day` take effect on `day`, so past days
+    /// keep the goals they had. The returned task saves it.
+    @discardableResult
+    func update(_ id: Habit.ID, to draft: HabitDraft, on day: Day) -> Task<Void, Never>? {
+        save { try await $0.updateHabit(id, to: draft, on: day) }
+    }
+
+    /// Archives the active habit `id` at `moment`: it leaves the active habits at once, keeps
+    /// its history, and the store's next report lists it among the archived ones. The returned
+    /// task saves it.
+    @discardableResult
+    func archive(_ id: Habit.ID, at moment: Date) -> Task<Void, Never>? {
+        active.removeAll { $0.id == id }
+        return save { try await $0.archiveHabit(id, at: moment) }
+    }
+
+    /// Deletes the habit `id` with its whole history. It leaves the page at once, and the
+    /// returned task deletes it from the store.
+    @discardableResult
+    func delete(_ id: Habit.ID) -> Task<Void, Never>? {
+        active.removeAll { $0.id == id }
+        archived.removeAll { $0.id == id }
+        return save { try await $0.deleteHabit(id) }
     }
 
     /// Splits the store's habits into the active ones, in position order, and the archived

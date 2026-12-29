@@ -114,3 +114,82 @@ private func activeNames(in store: any HabitStoring) async throws -> [String] {
     #expect(model.isLoaded)
     #expect(model.active.isEmpty && model.archived.isEmpty)
 }
+
+// MARK: - The habit editor
+
+@MainActor
+@Test func aHabitSavedWithTheDefaultsIsTheLastActiveHabit() async throws {
+    let store = try LocalDatabase.inMemory()
+    _ = try await addHabits(["Teeth", "Water"], to: store)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+    var form = HabitForm(month: today.calendarMonth)
+    form.name = "Vitamins"
+
+    await model.create(try form.draft(), on: today, at: moment)?.value
+
+    let habits = try await store.habits().filter { !$0.habit.isArchived }
+    #expect(habits.map(\.habit.name) == ["Teeth", "Water", "Vitamins"])
+    let vitamins = try #require(habits.last)
+    #expect(vitamins.habit.emoji == "🙂")
+    #expect(vitamins.habit.unit == "times")
+    #expect(vitamins.history.rules.map(\.effectiveDay) == [today])
+    #expect(vitamins.history.rules.first?.goals == (try HabitGoals(dailyGoal: 1)))
+}
+
+@MainActor
+@Test func savingAnEditedHabitWritesItsGoalsFromTodayAndKeepsPastDays() async throws {
+    let store = try LocalDatabase.inMemory()
+    let created = today.adding(days: -10)
+    let draft = try HabitDraft(name: "Teeth", emoji: "🦷", unit: "times", goals: HabitGoals(dailyGoal: 2))
+    let id = try await store.createHabit(draft, on: created, at: moment)
+    try await store.correctDay(today.adding(days: -1), for: id, to: 2, at: moment)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+    let snapshot = try #require(model.active.first)
+
+    var form = HabitForm(editing: snapshot, today: today)
+    form.name = "Teeth 3×"
+    form.setDailyGoal(3)
+    form.toggle(.sunday)
+    await model.update(id, to: try form.draft(keeping: snapshot), on: today)?.value
+
+    let saved = try #require(try await store.habits().first)
+    #expect(saved.habit.name == "Teeth 3×")
+    #expect(saved.history.rules.map(\.effectiveDay) == [created, today])
+    #expect(saved.history.rule(on: today.adding(days: -1))?.goals.dailyGoal == 2)
+    #expect(saved.history.rule(on: today)?.goals.dailyGoal == 3)
+    #expect(saved.history.rule(on: today)?.goals.weekdays.contains(.sunday) == false)
+    // Yesterday was done against its own goal of 2, and stays done.
+    #expect(saved.history.isDone(today.adding(days: -1)))
+}
+
+@MainActor
+@Test func archiveMovesAHabitToArchivedAndKeepsItsHistory() async throws {
+    let store = try LocalDatabase.inMemory()
+    let ids = try await addHabits(["Teeth", "Water"], to: store)
+    try await store.correctDay(today, for: ids[0], to: 1, at: moment)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+
+    await model.archive(ids[0], at: moment)?.value
+
+    #expect(model.active.map(\.habit.name) == ["Water"])
+    let teeth = try #require(try await store.habits().first { $0.id == ids[0] })
+    #expect(teeth.habit.isArchived)
+    #expect(teeth.history.storedValue(on: today) == 1)
+}
+
+@MainActor
+@Test func deleteRemovesAHabitWithItsHistory() async throws {
+    let store = try LocalDatabase.inMemory()
+    let ids = try await addHabits(["Teeth", "Water"], to: store)
+    try await store.correctDay(today, for: ids[0], to: 1, at: moment)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+
+    await model.delete(ids[0])?.value
+
+    #expect(model.active.map(\.habit.name) == ["Water"])
+    #expect(try await store.habits().map(\.habit.name) == ["Water"])
+}
