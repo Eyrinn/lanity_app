@@ -116,9 +116,12 @@ struct TextStepper: View {
                 .foregroundStyle(isEnabled ? Tokens.Theme.iconPrimary : Tokens.Theme.disabledText)
                 .frame(width: 32, height: 32)
                 .background(isEnabled ? Tokens.Theme.controlSelected : .clear, in: Circle())
-                // A 44-point touch area around the 32-point disc, as the value stepper has.
+                // A 44-point touch area around the 32-point disc, as the value stepper has. The
+                // disc keeps its drawn size in the layout, so the stepper is as high as the
+                // value stepper.
                 .padding((TouchTarget.minimum - 32) / 2)
                 .contentShape(Rectangle())
+                .padding(-(TouchTarget.minimum - 32) / 2)
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
