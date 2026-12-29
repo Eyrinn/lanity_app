@@ -100,6 +100,22 @@ final class HabitsModel {
         save { try await $0.updateHabit(id, to: draft, on: day) }
     }
 
+    /// Saves `draft` from the habit editor at `moment`: a new habit for `.new`, or the edited
+    /// habit. The goals take effect on the day `moment` counts for under `settings`, so an
+    /// editor left open past the start of a new day saves them from the day of the save, and
+    /// the day the editor was opened keeps the goals it had. The returned task saves it.
+    @discardableResult
+    func saveFromEditor(_ draft: HabitDraft, for target: HabitEditorTarget, at moment: Date,
+                        settings: CalendarSettings, in timeZone: TimeZone) -> Task<Void, Never>? {
+        let day = settings.day(of: moment, in: timeZone)
+        switch target {
+        case .new:
+            return create(draft, on: day, at: moment)
+        case .edit(let snapshot):
+            return update(snapshot.id, to: draft, on: day)
+        }
+    }
+
     /// Archives the active habit `id` at `moment`: it leaves the active habits at once, keeps
     /// its history, and the store's next report lists it among the archived ones. The returned
     /// task saves it.

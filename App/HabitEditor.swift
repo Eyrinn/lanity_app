@@ -43,7 +43,6 @@ enum HabitEditorSection: String, Sendable {
 struct HabitEditor: View {
     private let target: HabitEditorTarget
     private let model: HabitsModel
-    private let today: Day
     private let sides: CGFloat
     private let initialScroll: HabitEditorSection?
     private let initial: HabitForm
@@ -72,8 +71,8 @@ struct HabitEditor: View {
     /// - Parameters:
     ///   - target: The habit to edit, or `.new` for a new one.
     ///   - model: The habits the editor saves to.
-    ///   - today: The current day: changed goals take effect on it, and the monthly goal is
-    ///     shown for its month.
+    ///   - today: The day the editor opens on: the form starts from the goals in force on it,
+    ///     and the monthly goal is shown for its month. Save reads the day again from the clock.
     ///   - sides: The space between the edges of the screen and the content.
     ///   - scrollTo: A part of the editor scrolled into view when it opens.
     ///   - confirmsDelete: Whether the delete confirmation is open when the editor opens.
@@ -82,7 +81,6 @@ struct HabitEditor: View {
          confirmsDelete: Bool = false) {
         self.target = target
         self.model = model
-        self.today = today
         self.sides = sides
         initialScroll = scrollTo
         let form = switch target {
@@ -481,12 +479,9 @@ struct HabitEditor: View {
 
     private func save() {
         guard form.canSave, let draft = try? form.draft(keeping: target.snapshot) else { return }
-        switch target {
-        case .new:
-            model.create(draft, on: today, at: clock.now)
-        case .edit(let snapshot):
-            model.update(snapshot.id, to: draft, on: today)
-        }
+        // The day is read at Save, not when the sheet opened, so an editor left open past the
+        // start of a new day saves its goals from the new day.
+        model.saveFromEditor(draft, for: target, at: clock.now, settings: calendarSettings, in: .current)
         dismiss()
     }
 

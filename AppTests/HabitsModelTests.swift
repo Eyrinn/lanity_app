@@ -164,6 +164,53 @@ private func activeNames(in store: any HabitStoring) async throws -> [String] {
     #expect(saved.history.isDone(today.adding(days: -1)))
 }
 
+/// 00:30 UTC on the day after `today`: past midnight, on the next day.
+private let pastMidnight: Date = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    return calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 0, minute: 30))!
+}()
+
+@MainActor
+@Test func anEditorOpenedBeforeMidnightAndSavedAfterItWritesTheGoalFromTheDayOfTheSave() async throws {
+    let store = try LocalDatabase.inMemory()
+    let created = today.adding(days: -10)
+    let draft = try HabitDraft(name: "Teeth", emoji: "🦷", unit: "times", goals: HabitGoals(dailyGoal: 2))
+    let id = try await store.createHabit(draft, on: created, at: moment)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+    let snapshot = try #require(model.active.first)
+
+    // The editor opens on `today`, and Save is tapped after midnight.
+    var form = HabitForm(editing: snapshot, today: today)
+    form.setDailyGoal(3)
+    let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
+    await model.saveFromEditor(try form.draft(keeping: snapshot), for: .edit(snapshot),
+                               at: pastMidnight, settings: settings, in: .gmt)?.value
+
+    let saved = try #require(try await store.habits().first { $0.id == id })
+    let nextDay = today.adding(days: 1)
+    #expect(saved.history.rules.map(\.effectiveDay) == [created, nextDay])
+    #expect(saved.history.rule(on: today)?.goals.dailyGoal == 2)
+    #expect(saved.history.rule(on: nextDay)?.goals.dailyGoal == 3)
+}
+
+@MainActor
+@Test func aNewHabitSavedAfterMidnightStartsOnTheDayOfTheSave() async throws {
+    let store = try LocalDatabase.inMemory()
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+
+    var form = HabitForm(month: today.calendarMonth)
+    form.name = "Water"
+    let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
+    await model.saveFromEditor(try form.draft(keeping: nil), for: .new,
+                               at: pastMidnight, settings: settings, in: .gmt)?.value
+
+    let saved = try #require(try await store.habits().first)
+    #expect(saved.history.rules.map(\.effectiveDay) == [today.adding(days: 1)])
+}
+
 @MainActor
 @Test func archiveMovesAHabitToArchivedAndKeepsItsHistory() async throws {
     let store = try LocalDatabase.inMemory()
