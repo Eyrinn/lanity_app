@@ -112,18 +112,11 @@ final class HabitEditorTests: XCTestCase {
     @MainActor
     func testCancelInTheDeleteConfirmationKeepsTheHabit() throws {
         let app = launch(sheet: "deleteHabit:0")
-        let dialog = app.sheets.firstMatch
+        let dialog = app.alerts.firstMatch
         XCTAssertTrue(dialog.waitForExistence(timeout: 10), "The delete confirmation is not shown.")
         XCTAssertTrue(dialog.staticTexts["Delete “Teeth 2×”?"].exists, "The confirmation does not name the habit.")
         keepScreenshot(of: app, named: "editor-delete-confirm")
-        // The system shows Cancel as a button where the dialog is an action sheet, and as a tap
-        // outside the dialog where it is a popover.
-        let cancel = dialog.buttons["Cancel"]
-        if cancel.exists {
-            cancel.tap()
-        } else {
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-        }
+        dialog.buttons["Cancel"].tap()
         XCTAssertTrue(dialog.waitForNonExistence(timeout: 5), "The delete confirmation did not close.")
 
         XCTAssertTrue(app.staticTexts["Edit habit"].waitForExistence(timeout: 5), "The editor closed on Cancel.")
@@ -135,7 +128,7 @@ final class HabitEditorTests: XCTestCase {
     @MainActor
     func testDeleteInTheConfirmationRemovesTheHabit() throws {
         let app = launch(sheet: "deleteHabit:0")
-        let dialog = app.sheets.firstMatch
+        let dialog = app.alerts.firstMatch
         XCTAssertTrue(dialog.waitForExistence(timeout: 10), "The delete confirmation is not shown.")
         dialog.buttons["Delete habit"].tap()
 

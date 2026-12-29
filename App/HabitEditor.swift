@@ -161,8 +161,9 @@ struct HabitEditor: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .containerBackground(Tokens.Theme.bgCanvas, for: .navigation)
         .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog(deleteTitle, isPresented: $isDeleteConfirmationPresented,
-                            titleVisibility: .visible) {
+        // An alert, so that Cancel is a button on every screen size. A confirmation dialog can
+        // show as a popover, where Cancel is only a tap outside it.
+        .alert(deleteTitle, isPresented: $isDeleteConfirmationPresented) {
             Button("Delete habit", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         } message: {
