@@ -96,6 +96,25 @@ final class HabitEditorTests: XCTestCase {
     }
 
     @MainActor
+    func testHoldingThePlusOfTheDailyGoalKeepsRaisingItFasterTheLongerItIsHeld() throws {
+        let app = launch(sheet: "newHabit")
+        let goal = app.staticTexts["Daily goal"]
+        XCTAssertTrue(goal.waitForExistence(timeout: 10), "The editor has no daily goal.")
+        XCTAssertEqual(goal.value as? String, "1")
+
+        // The plus of the daily goal is the Increase button on the daily goal's row; the
+        // monthly goal has one too.
+        let pluses = app.buttons.matching(identifier: "Increase").allElementsBoundByIndex
+        let plus = try XCTUnwrap(pluses.min { abs($0.frame.midY - goal.frame.midY) < abs($1.frame.midY - goal.frame.midY) },
+                                 "The daily goal has no plus button.")
+        plus.press(forDuration: 6)
+
+        let value = Int((goal.value as? String ?? "").filter(\.isNumber)) ?? 0
+        // One step a tap, or a repeat at one constant rate, stays far below this in six seconds.
+        XCTAssertGreaterThanOrEqual(value, 300, "A six-second hold raised the daily goal only to \(value).")
+    }
+
+    @MainActor
     func testTheEditorScrolledToTheEndShowsArchiveAndDelete() throws {
         let app = launch(sheet: "editHabit:0", scrollTo: "manage")
         let archive = app.buttons["Archive habit"]

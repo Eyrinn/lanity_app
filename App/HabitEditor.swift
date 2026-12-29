@@ -29,6 +29,9 @@ enum HabitEditorSection: String, Sendable {
 /// tap, weekdays, weekly quota and monthly goal, and, for an existing habit, Archive and
 /// Delete.
 ///
+/// Holding the plus or the minus of the daily goal repeats the change, faster the longer it is
+/// held.
+///
 /// Save writes the habit and closes the sheet; it is disabled while the trimmed name is
 /// empty. A new habit goes after the other active habits. For an existing habit, goals that
 /// changed take effect from today, and past days keep the goals they had. Close discards every
@@ -50,6 +53,9 @@ struct HabitEditor: View {
     @State private var isStepWheelOpen = false
     @State private var isEmojiKeyboardOpen = false
     @State private var isDeleteConfirmationPresented = false
+    /// How far the next press of the daily goal's plus or minus moves it, which grows while
+    /// the button is held.
+    @State private var dailyGoalHold = HoldAcceleration()
     /// Whether the delete confirmation opens once the sheet is on the screen.
     private let confirmsDeleteOnAppear: Bool
     @State private var isDiscardConfirmationPresented = false
@@ -248,6 +254,7 @@ struct HabitEditor: View {
                 .buttonStyle(.plain)
                 StepperRow("Daily goal") {
                     ValueStepper("Daily goal", value: dailyGoal, in: HabitForm.dailyGoalRange)
+                        .buttonRepeatBehavior(.enabled)
                 }
                 Button {
                     isNameFocused = false
@@ -427,8 +434,17 @@ struct HabitEditor: View {
 
     // MARK: - Bindings
 
+    /// The daily goal as its stepper sees it. The stepper moves it by 1 a press, and a held
+    /// plus or minus repeats the press; each press here moves it by as much as the hold has
+    /// earned, so a long hold reaches a large goal.
     private var dailyGoal: Binding<Int> {
-        Binding { form.dailyGoal } set: { form.setDailyGoal($0) }
+        Binding { form.dailyGoal } set: { value in
+            // The time between presses is real time, not the app's clock, which a Debug launch
+            // can fix to one moment.
+            let moved = dailyGoalHold.value(movedFrom: form.dailyGoal, direction: value - form.dailyGoal,
+                                            at: .now, in: HabitForm.dailyGoalRange)
+            form.setDailyGoal(moved)
+        }
     }
 
     private var step: Binding<Int> {
