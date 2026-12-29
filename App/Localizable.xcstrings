@@ -82,6 +82,59 @@
         }
       }
     },
+    "%lld days" : {
+      "comment" : "The number of weekdays a habit is scheduled on, such as \"3 days\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дні"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld днів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld glasses" : {
       "comment" : "A value in the preset unit glasses, such as \"8 glasses\".",
       "localizations" : {
@@ -294,6 +347,17 @@
         }
       }
     },
+    "%lld of %lld" : {
+      "comment" : "The weekly quota in the habit editor's stepper: the done days the week asks for, of the selected days.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %2$lld"
+          }
+        }
+      }
+    },
     "%lld of %lld a week" : {
       "comment" : "A habit's weekly quota: the done days the week asks for, of the days it is scheduled on.",
       "localizations" : {
@@ -307,6 +371,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld з %2$lld на тиждень"
+          }
+        }
+      }
+    },
+    "%lld of %lld characters" : {
+      "comment" : "What VoiceOver reads for the counter beside the custom unit field: the characters typed, of the most a unit has.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %2$lld символів"
           }
         }
       }
@@ -536,6 +611,28 @@
         }
       }
     },
+    "Archive habit" : {
+      "comment" : "The habit editor's action that archives the habit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівувати звичку"
+          }
+        }
+      }
+    },
+    "Archive hides the habit from Day and keeps its history. Delete removes it for good." : {
+      "comment" : "The note under the Manage section of the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівування приховує звичку з Дня і зберігає її історію. Видалення прибирає її назавжди."
+          }
+        }
+      }
+    },
     "Archived %@" : {
       "comment" : "The day a habit was archived, such as \"Archived Nov 30\".",
       "localizations" : {
@@ -569,6 +666,50 @@
         }
       }
     },
+    "At least one day stays selected." : {
+      "comment" : "What VoiceOver adds for the only selected weekday chip in the habit editor, which a tap does not clear.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принаймні один день залишається вибраним."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "The button that closes the delete confirmation and keeps the habit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        }
+      }
+    },
+    "Change emoji" : {
+      "comment" : "The action under the emoji of an existing habit in the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити емодзі"
+          }
+        }
+      }
+    },
+    "Choose emoji" : {
+      "comment" : "The action under the emoji of a new habit in the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обрати емодзі"
+          }
+        }
+      }
+    },
     "Close" : {
       "comment" : "What VoiceOver reads for the button that closes a dialog.",
       "localizations" : {
@@ -576,6 +717,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрити"
+          }
+        }
+      }
+    },
+    "Closes the wheel." : {
+      "comment" : "What VoiceOver adds for the Step per tap row while its wheel is open.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закриває колесо."
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "comment" : "The row of the Unit page that chooses the user's own unit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Своя"
+          }
+        }
+      }
+    },
+    "Daily goal" : {
+      "comment" : "The habit editor's row for the value that makes a day done.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мета на день"
           }
         }
       }
@@ -602,6 +776,72 @@
         }
       }
     },
+    "Days" : {
+      "comment" : "The habit editor's row for the weekdays a habit is scheduled on.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дні"
+          }
+        }
+      }
+    },
+    "Decrease" : {
+      "comment" : "What VoiceOver reads for the minus button of a stepper.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зменшити"
+          }
+        }
+      }
+    },
+    "Delete habit" : {
+      "comment" : "The habit editor's action that deletes the habit, and the confirming button of the delete confirmation.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити звичку"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "comment" : "The title of the delete confirmation, with the habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити «%@»?"
+          }
+        }
+      }
+    },
+    "Discard changes" : {
+      "comment" : "The button that closes the habit editor without saving its changes.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкинути зміни"
+          }
+        }
+      }
+    },
+    "Discard changes?" : {
+      "comment" : "The question asked when the habit editor with unsaved changes is swiped down.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкинути зміни?"
+          }
+        }
+      }
+    },
     "Done" : {
       "comment" : "The button that closes a sheet.",
       "localizations" : {
@@ -620,6 +860,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виконане опускається вниз"
+          }
+        }
+      }
+    },
+    "Each + on Day adds this amount: from 1 to the daily goal (%@)." : {
+      "comment" : "The note under the goal while the step per tap wheel is open. The value is the daily goal with its unit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожен + на Дні додає цю кількість: від 1 до мети на день (%@)."
+          }
+        }
+      }
+    },
+    "Edit habit" : {
+      "comment" : "The title of the habit editor for an existing habit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагувати звичку"
           }
         }
       }
@@ -679,6 +941,17 @@
         }
       }
     },
+    "Goal" : {
+      "comment" : "The section of the habit editor with the unit, the daily goal and the step per tap.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мета"
+          }
+        }
+      }
+    },
     "Guitar practice" : {
       "comment" : "A demo habit's name.",
       "localizations" : {
@@ -686,6 +959,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гра на гітарі"
+          }
+        }
+      }
+    },
+    "Habit name" : {
+      "comment" : "The placeholder and the VoiceOver label of the habit editor's name field.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва звички"
           }
         }
       }
@@ -734,6 +1018,28 @@
         }
       }
     },
+    "Increase" : {
+      "comment" : "What VoiceOver reads for the plus button of a stepper.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збільшити"
+          }
+        }
+      }
+    },
+    "Keep editing" : {
+      "comment" : "The button that keeps the habit editor open with its changes.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагувати далі"
+          }
+        }
+      }
+    },
     "Language" : {
       "comment" : "The settings row that shows the app's language and opens the system Settings.",
       "localizations" : {
@@ -774,6 +1080,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Світла"
+          }
+        }
+      }
+    },
+    "Manage" : {
+      "comment" : "The section of the habit editor with Archive habit and Delete habit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування"
+          }
+        }
+      }
+    },
+    "Monthly goal" : {
+      "comment" : "The habit editor's row for the done days the month asks for.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мета на місяць"
           }
         }
       }
@@ -888,6 +1216,17 @@
         }
       }
     },
+    "Opens a wheel to choose the amount." : {
+      "comment" : "What VoiceOver adds for the Step per tap row while its wheel is closed.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває колесо, щоб вибрати кількість."
+          }
+        }
+      }
+    },
     "Opens the system Settings, where the language is chosen." : {
       "comment" : "What VoiceOver reads after the language row in the settings sheet.",
       "localizations" : {
@@ -906,6 +1245,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сторінки"
+          }
+        }
+      }
+    },
+    "Preset units follow the amount: 1 time, 2 times." : {
+      "comment" : "The note under the preset units on the Unit page.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готові одиниці узгоджуються з кількістю: 1 раз, 2 рази."
           }
         }
       }
@@ -954,6 +1304,28 @@
         }
       }
     },
+    "Save" : {
+      "comment" : "The action that saves the habit and closes the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти"
+          }
+        }
+      }
+    },
+    "Schedule" : {
+      "comment" : "The section of the habit editor with the weekdays, the weekly quota and the monthly goal.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розклад"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "The settings button in the top bar, and the title of the settings sheet.",
       "localizations" : {
@@ -987,6 +1359,17 @@
         }
       }
     },
+    "Step per tap" : {
+      "comment" : "The habit editor's row for the amount one tap on Day adds.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крок за дотик"
+          }
+        }
+      }
+    },
     "Steps logged before the new day starts count for the previous day." : {
       "comment" : "The note under the general settings, about the hour a new day starts.",
       "localizations" : {
@@ -1005,6 +1388,79 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Розтяжка"
+          }
+        }
+      }
+    },
+    "Suggested from the weekly quota: %lld of %lld days." : {
+      "comment" : "The note under the monthly goal: the goal the weekly quota suggests, of the days in the month.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested from the weekly quota: %1$lld of %#@days@."
+          },
+          "substitutions" : {
+            "days" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запропоновано з норми на тиждень: %1$lld з %#@days@."
+          },
+          "substitutions" : {
+            "days" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg дня"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg днів"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg днів"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg дня"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1075,6 +1531,17 @@
         }
       }
     },
+    "The habit and its whole history will be deleted for good. This can’t be undone. To keep the history, archive it instead." : {
+      "comment" : "The message of the delete confirmation.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичку і всю її історію буде видалено назавжди. Це не можна скасувати. Щоб зберегти історію, архівуйте звичку."
+          }
+        }
+      }
+    },
     "Theme" : {
       "comment" : "The section of the settings sheet that picks the theme, and what VoiceOver reads for its control.",
       "localizations" : {
@@ -1099,6 +1566,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сьогодні: %1$lld / %2$lld %3$@"
+          }
+        }
+      }
+    },
+    "Today’s value can’t go above the daily goal." : {
+      "comment" : "The note under the goal in the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значення за сьогодні не може перевищити мету на день."
+          }
+        }
+      }
+    },
+    "Unit" : {
+      "comment" : "The habit editor's row for the unit, and the title of the page that chooses it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одиниця"
+          }
+        }
+      }
+    },
+    "Unit name" : {
+      "comment" : "The placeholder and the VoiceOver label of the custom unit field.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва одиниці"
+          }
+        }
+      }
+    },
+    "Up to 12 characters. A custom unit is shown as you type it, for any amount." : {
+      "comment" : "The note under the custom unit field on the Unit page.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До 12 символів. Своя одиниця показується так, як ви її ввели, для будь-якої кількості."
+          }
+        }
+      }
+    },
+    "Use suggested" : {
+      "comment" : "The button beside the monthly goal's note that makes the monthly goal follow the suggested one again.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узяти запропоновану"
           }
         }
       }
@@ -1164,6 +1686,17 @@
         }
       }
     },
+    "Weekly quota" : {
+      "comment" : "The habit editor's row for the done days the week asks for.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Норма на тиждень"
+          }
+        }
+      }
+    },
     "When a habit reaches today’s goal, it moves to Done." : {
       "comment" : "The text of the third step in the How to use guide. Done is the group of habits whose goal for today is reached.",
       "localizations" : {
@@ -1171,6 +1704,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Коли звичка досягає сьогоднішньої мети, вона переходить у «Виконано»."
+          }
+        }
+      }
+    },
+    "Your own word for the amount, up to 12 characters." : {
+      "comment" : "The note under Custom on the Unit page while a preset unit is chosen.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше слово для кількості, до 12 символів."
+          }
+        }
+      }
+    },
+    "bottles" : {
+      "comment" : "The name of the preset unit bottles, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пляшки"
+          }
+        }
+      }
+    },
+    "glasses" : {
+      "comment" : "The name of the preset unit glasses, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "склянки"
+          }
+        }
+      }
+    },
+    "hours" : {
+      "comment" : "The name of the preset unit hours, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "години"
+          }
+        }
+      }
+    },
+    "minutes" : {
+      "comment" : "The name of the preset unit minutes, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "хвилини"
+          }
+        }
+      }
+    },
+    "ml" : {
+      "comment" : "The name of the preset unit millilitres, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "мл"
+          }
+        }
+      }
+    },
+    "pages" : {
+      "comment" : "The name of the preset unit pages, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сторінки"
+          }
+        }
+      }
+    },
+    "steps" : {
+      "comment" : "The name of the preset unit steps, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кроки"
+          }
+        }
+      }
+    },
+    "times" : {
+      "comment" : "The name of the preset unit times, for any amount, as the habit editor lists it.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "рази"
           }
         }
       }
