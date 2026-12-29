@@ -31,6 +31,12 @@ enum BuildConfiguration: Sendable {
 ///   place of the database on the device.
 /// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. `howToUse` and
 ///   `about` also open the How to use or the About Lanity dialog over it.
+/// - `-sheet newHabit`: the habit editor for a new habit, open over Habits at launch.
+/// - `-sheet editHabit:<index>`: the habit editor for the active habit at `<index>`, counted
+///   from 0 in the order of the Active tab. `deleteHabit:<index>` also opens the delete
+///   confirmation over it.
+/// - `-editorScroll schedule|manage`: the part of the habit editor scrolled to the top when it
+///   opens.
 /// - `-habitsTab active|archived`: the tab the Habits page opens on.
 ///
 /// An argument with a value it does not know is ignored.
@@ -42,17 +48,54 @@ struct LaunchOptions: Equatable, Sendable {
     }
 
     /// A sheet that is open at launch.
-    enum Sheet: String, Sendable {
+    enum Sheet: Equatable, Sendable {
         case settings
         case howToUse
         case about
+        case newHabit
+        /// The editor of the active habit at this index, counted from 0.
+        case editHabit(Int)
+        /// The editor of the active habit at this index, with the delete confirmation open.
+        case deleteHabit(Int)
 
-        /// The dialog open over the settings sheet, or nil for the settings sheet alone.
+        /// The sheet an argument names, such as `about` or `editHabit:2`, or nil for an
+        /// argument it does not know.
+        init?(argument: String) {
+            switch argument {
+            case "settings": self = .settings
+            case "howToUse": self = .howToUse
+            case "about": self = .about
+            case "newHabit": self = .newHabit
+            default:
+                let parts = argument.split(separator: ":", omittingEmptySubsequences: false)
+                guard parts.count == 2, let index = Int(parts[1]), index >= 0 else { return nil }
+                switch parts[0] {
+                case "editHabit": self = .editHabit(index)
+                case "deleteHabit": self = .deleteHabit(index)
+                default: return nil
+                }
+            }
+        }
+
+        /// Whether the sheet is the settings sheet, alone or with a dialog over it.
+        var isSettings: Bool { self == .settings || dialog != nil }
+
+        /// The dialog open over the settings sheet, or nil when there is none.
         var dialog: SettingsDialog? {
             switch self {
-            case .settings: nil
             case .howToUse: .howToUse
             case .about: .about
+            default: nil
+            }
+        }
+
+        /// The habit editor open over Habits, or nil when the sheet is not the editor.
+        var editor: HabitEditorLaunch? {
+            switch self {
+            case .newHabit: .new
+            case .editHabit(let index): .edit(index: index, confirmsDelete: false)
+            case .deleteHabit(let index): .edit(index: index, confirmsDelete: true)
+            default: nil
             }
         }
     }
@@ -61,6 +104,7 @@ struct LaunchOptions: Equatable, Sendable {
     var now: Date?
     var seed: Seed?
     var sheet: Sheet?
+    var editorScroll: HabitEditorSection?
     var habitsTab: HabitsTab = .active
 
     /// The standard start: Day, the device's clock and database, no sheet, and the Active tab
@@ -75,8 +119,14 @@ struct LaunchOptions: Equatable, Sendable {
         startPage = values["-startPage"].flatMap(Page.init(rawValue:)) ?? .start
         now = values["-now"].flatMap(Self.moment)
         seed = values["-seed"].flatMap(Seed.init(rawValue:))
-        sheet = values["-sheet"].flatMap(Sheet.init(rawValue:))
+        sheet = values["-sheet"].flatMap(Sheet.init(argument:))
+        editorScroll = values["-editorScroll"].flatMap(HabitEditorSection.init(rawValue:))
         habitsTab = values["-habitsTab"].flatMap(HabitsTab.init(rawValue:)) ?? .active
+    }
+
+    /// The habit editor a Debug launch opens over Habits, with the part it scrolls to.
+    var editorLaunch: HabitEditorLaunch.Request? {
+        sheet?.editor.map { HabitEditorLaunch.Request(editor: $0, scrollTo: editorScroll) }
     }
 
     /// The options of this launch.
@@ -112,5 +162,20 @@ struct LaunchOptions: Equatable, Sendable {
         var local = Calendar(identifier: .gregorian)
         local.timeZone = .current
         return local.date(from: components)
+    }
+}
+
+/// The habit editor a Debug launch opens over Habits.
+enum HabitEditorLaunch: Equatable, Sendable {
+    /// The editor for a new habit.
+    case new
+    /// The editor of the active habit at `index`, counted from 0 in the order of the Active
+    /// tab, with the delete confirmation open over it when `confirmsDelete` is true.
+    case edit(index: Int, confirmsDelete: Bool)
+
+    /// The editor to open and the part of it scrolled to the top.
+    struct Request: Equatable, Sendable {
+        let editor: HabitEditorLaunch
+        let scrollTo: HabitEditorSection?
     }
 }

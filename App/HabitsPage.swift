@@ -22,10 +22,16 @@ enum HabitsTab: String, CaseIterable, Sendable {
 /// archived habits, the one archived last first, each with a Restore button that makes it active again, last among the active habits.
 /// A tab with no habits shows an empty state in place of the hint and the rows.
 ///
+/// The add button opens the habit editor for a new habit.
+///
 /// The title, the tabs and the hint scroll with the rows; the top bar above the page stays.
 struct HabitsPage: View {
     @State private var model: HabitsModel
     @State private var tab: HabitsTab
+    @State private var editor: EditorSheet?
+    /// The habit editor a Debug launch asked for, until the habits it names are loaded.
+    @State private var pendingEditor: HabitEditorLaunch.Request?
+    private let sides: CGFloat
 
     @Environment(\.calendarSettings) private var calendarSettings
     @Environment(\.clock) private var clock
@@ -34,9 +40,15 @@ struct HabitsPage: View {
     /// - Parameters:
     ///   - store: The habits on the device. With no store, the page lists no habits.
     ///   - tab: The tab the page opens on.
-    init(store: (any HabitStoring)?, tab: HabitsTab = .active) {
+    ///   - sides: The space between the edges of the screen and the habit editor's content.
+    ///   - editorLaunch: The habit editor to open once the habits are loaded, from a Debug
+    ///     launch argument.
+    init(store: (any HabitStoring)?, tab: HabitsTab = .active, sides: CGFloat = Tokens.Dimension.space24,
+         editorLaunch: HabitEditorLaunch.Request? = nil) {
         _model = State(initialValue: HabitsModel(store: store))
         _tab = State(initialValue: tab)
+        self.sides = sides
+        _pendingEditor = State(initialValue: editorLaunch)
     }
 
     var body: some View {
@@ -48,6 +60,31 @@ struct HabitsPage: View {
             }
         }
         .task { await model.follow() }
+        .onChange(of: model.active.map(\.id), initial: true) { openPendingEditor() }
+        .onChange(of: model.isLoaded) { openPendingEditor() }
+        .sheet(item: $editor) { sheet in
+            HabitEditor(sheet.target, model: model, today: today, sides: sides,
+                        scrollTo: sheet.scrollTo, confirmsDelete: sheet.confirmsDelete)
+        }
+    }
+
+    /// The current day, which a habit's changed goals take effect on.
+    private var today: Day {
+        calendarSettings.day(of: clock.now, in: .current)
+    }
+
+    /// Opens the editor a Debug launch asked for, once the habit it names is on the page.
+    private func openPendingEditor() {
+        guard let request = pendingEditor, model.isLoaded else { return }
+        switch request.editor {
+        case .new:
+            editor = EditorSheet(target: .new, scrollTo: request.scrollTo)
+        case .edit(let index, let confirmsDelete):
+            guard model.active.indices.contains(index) else { return }
+            editor = EditorSheet(target: .edit(model.active[index]), scrollTo: request.scrollTo,
+                                 confirmsDelete: confirmsDelete)
+        }
+        pendingEditor = nil
     }
 
     /// Whether the tab on the screen has no habits.
@@ -236,8 +273,20 @@ struct HabitsPage: View {
 
     // MARK: - Actions
 
-    /// Opens the editor for a new habit. The app has no habit editor yet, so it does nothing.
-    private func newHabit() {}
+    /// Opens the editor for a new habit.
+    private func newHabit() {
+        editor = EditorSheet(target: .new)
+    }
+}
+
+/// The habit editor open over the page: the habit it edits, and, for an editor a Debug launch
+/// opened, the part scrolled into view and whether the delete confirmation is open.
+private struct EditorSheet: Identifiable {
+    let target: HabitEditorTarget
+    var scrollTo: HabitEditorSection?
+    var confirmsDelete = false
+
+    var id: String { target.id }
 }
 
 private extension View {
