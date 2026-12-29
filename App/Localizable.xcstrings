@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ a day" : {
+      "comment" : "The daily goal of an archived habit with its unit, such as \"20 minutes a day\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на день"
+          }
+        }
+      }
+    },
     "%@, page %lld of %lld" : {
       "comment" : "What VoiceOver reads for a page: its name, then its position, such as \"Day, page 2 of 3\".",
       "localizations" : {
@@ -18,6 +29,447 @@
         }
       }
     },
+    "%lld bottles" : {
+      "comment" : "A value in the preset unit bottles, such as \"2 bottles\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bottle"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bottles"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пляшка"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пляшки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пляшок"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld пляшки"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld glasses" : {
+      "comment" : "A value in the preset unit glasses, such as \"8 glasses\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glass"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glasses"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld склянка"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld склянки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld склянок"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld склянки"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld hours" : {
+      "comment" : "A value in the preset unit hours, such as \"2 hours\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld година"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld години"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld годин"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld години"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "comment" : "A value in the preset unit minutes, such as \"30 minutes\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хвилина"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хвилини"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хвилин"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хвилини"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ml" : {
+      "comment" : "A value in the preset unit millilitres, such as \"2,000 ml\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ml"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ml"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld мл"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld мл"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld мл"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld мл"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld a week" : {
+      "comment" : "A habit's weekly quota: the done days the week asks for, of the days it is scheduled on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld a week"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %2$lld на тиждень"
+          }
+        }
+      }
+    },
+    "%lld pages" : {
+      "comment" : "A value in the preset unit pages, such as \"20 pages\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld page"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld сторінка"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld сторінки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld сторінок"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld сторінки"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld steps" : {
+      "comment" : "A value in the preset unit steps, such as \"8,000 steps\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld steps"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld крок"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld кроки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld кроків"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld кроку"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld times" : {
+      "comment" : "A value in the preset unit times, such as \"2 times\".",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld раз"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рази"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld разів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld раза"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "About Lanity" : {
       "comment" : "The settings row that opens the dialog about the app, and the title of that dialog.",
       "localizations" : {
@@ -25,6 +477,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Про Lanity"
+          }
+        }
+      }
+    },
+    "Active · %lld" : {
+      "comment" : "The Active tab of the Habits page, with the number of active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активні · %lld"
           }
         }
       }
@@ -40,6 +503,17 @@
         }
       }
     },
+    "Add your first habit" : {
+      "comment" : "The title of the Habits page when there are no active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте першу звичку"
+          }
+        }
+      }
+    },
     "An open-source app for organizing everyday life. This first version is a habit tracker. Everything stays on this iPhone: no account, no sync, no ads." : {
       "comment" : "What the app is, in the About Lanity dialog.",
       "localizations" : {
@@ -47,6 +521,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Застосунок з відкритим кодом для організації повсякденного життя. Ця перша версія — трекер звичок. Усе залишається на цьому iPhone: без акаунта, без синхронізації, без реклами."
+          }
+        }
+      }
+    },
+    "Archive a habit from its editor to hide it from Day. Its history stays, and you can restore it here." : {
+      "comment" : "The note of the Archived tab when no habit is archived.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівуйте звичку в її редакторі, щоб приховати її з Дня. Її історія збережеться, і звичку можна буде відновити тут."
+          }
+        }
+      }
+    },
+    "Archived %@" : {
+      "comment" : "The day a habit was archived, such as \"Archived Nov 30\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівовано %@"
+          }
+        }
+      }
+    },
+    "Archived habits are hidden from Day and keep their history. Restore one to track it again." : {
+      "comment" : "The hint above the archived habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архівні звички приховані з Дня і зберігають свою історію. Відновіть звичку, щоб знову її відстежувати."
+          }
+        }
+      }
+    },
+    "Archived · %lld" : {
+      "comment" : "The Archived tab of the Habits page, with the number of archived habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архів · %lld"
           }
         }
       }
@@ -106,6 +624,17 @@
         }
       }
     },
+    "Every day" : {
+      "comment" : "The days of a habit scheduled on all seven days of the week.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щодня"
+          }
+        }
+      }
+    },
     "First day of week" : {
       "comment" : "The settings row and menu that pick the day each week starts on.",
       "localizations" : {
@@ -146,6 +675,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загальні"
+          }
+        }
+      }
+    },
+    "Guitar practice" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гра на гітарі"
           }
         }
       }
@@ -249,6 +789,28 @@
         }
       }
     },
+    "Move down" : {
+      "comment" : "The VoiceOver action that moves an active habit one place down.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемістити вниз"
+          }
+        }
+      }
+    },
+    "Move up" : {
+      "comment" : "The VoiceOver action that moves an active habit one place up.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемістити вгору"
+          }
+        }
+      }
+    },
     "New day starts at" : {
       "comment" : "The settings row and menu that pick the hour, from 00:00 to 06:00, at which a new day starts.",
       "localizations" : {
@@ -256,6 +818,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новий день починається о"
+          }
+        }
+      }
+    },
+    "New habit" : {
+      "comment" : "The button that opens the editor for a new habit, and what VoiceOver reads for the add button.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нова звичка"
+          }
+        }
+      }
+    },
+    "No sweets" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без солодкого"
+          }
+        }
+      }
+    },
+    "Nothing archived" : {
+      "comment" : "The title of the Archived tab when no habit is archived.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В архіві порожньо"
           }
         }
       }
@@ -315,6 +910,50 @@
         }
       }
     },
+    "Reading" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читання"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "comment" : "The button that makes an archived habit active again.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити"
+          }
+        }
+      }
+    },
+    "Restore %@" : {
+      "comment" : "VoiceOver reads it for the Restore button of an archived habit.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити «%@»"
+          }
+        }
+      }
+    },
+    "Run" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Біг"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "The settings button in the top bar, and the title of the settings sheet.",
       "localizations" : {
@@ -322,6 +961,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Налаштування"
+          }
+        }
+      }
+    },
+    "Something small you want to do regularly: brush teeth, drink water, read. Set a daily goal, the days and reminders." : {
+      "comment" : "The note of the Habits page when there are no active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щось невелике, що ви хочете робити регулярно: чистити зуби, пити воду, читати. Задайте денну мету, дні й нагадування."
           }
         }
       }
@@ -344,6 +994,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кроки, записані до початку нового дня, зараховуються до попереднього дня."
+          }
+        }
+      }
+    },
+    "Stretching" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розтяжка"
           }
         }
       }
@@ -377,6 +1038,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Торкайтеся +, щоб рахувати"
+          }
+        }
+      }
+    },
+    "Tap a habit for its history. Drag ≡ to reorder." : {
+      "comment" : "The hint above the active habits. ≡ is the drag handle at the end of each row.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться звички, щоб побачити історію. Тягніть ≡, щоб змінити порядок."
+          }
+        }
+      }
+    },
+    "Tap a habit for its history. To reorder, use the Move up and Move down actions." : {
+      "comment" : "What VoiceOver reads for the hint above the active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться звички, щоб побачити історію. Щоб змінити порядок, скористайтеся діями «Перемістити вгору» і «Перемістити вниз»."
+          }
+        }
+      }
+    },
+    "Teeth 2×" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зуби 2×"
           }
         }
       }
@@ -422,6 +1116,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Vitamins" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаміни"
+          }
+        }
+      }
+    },
+    "Wake up on time" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокинутися вчасно"
+          }
+        }
+      }
+    },
+    "Water" : {
+      "comment" : "A demo habit's name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вода"
+          }
+        }
+      }
+    },
+    "Weekdays" : {
+      "comment" : "The days of a habit scheduled from Monday to Friday.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будні"
           }
         }
       }

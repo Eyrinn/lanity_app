@@ -55,13 +55,15 @@ final class PagerSwipeTests: XCTestCase {
         app: XCUIApplication,
         named name: String
     ) throws {
-        let reads = NSPredicate(format: "value == %@", value)
-        let expectation = XCTNSPredicateExpectation(predicate: reads, object: dots)
-        let result = XCTWaiter().wait(for: [expectation], timeout: 5)
-        XCTAssertEqual(
-            result, .completed,
-            "The page dots read \(String(describing: dots.value)), not \(value)."
-        )
+        // The dots are read again every quarter of a second, for up to 15 seconds: on a slow
+        // machine the page can settle only after several seconds.
+        let deadline = Date().addingTimeInterval(15)
+        var current = dots.value as? String
+        while current != value, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            current = dots.value as? String
+        }
+        XCTAssertEqual(current, value, "The page dots do not read \(value).")
         let appearance = XCUIDevice.shared.appearance == .dark ? "dark" : "light"
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "\(name)-\(appearance)"

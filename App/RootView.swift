@@ -20,16 +20,21 @@ struct RootView: View {
     /// The dialog open over the settings sheet at launch, from a Debug launch argument. It is
     /// spent when the settings sheet closes, so the sheet opens alone after that.
     @State private var launchDialog: SettingsDialog?
+    /// The tab the Habits page opens on.
+    private let habitsTab: HabitsTab
 
     @Environment(AppSettings.self) private var settings
     @Environment(PageRequest.self) private var pageRequest: PageRequest?
+    @Environment(\.habitStore) private var habitStore
 
     /// - Parameters:
     ///   - startPage: The page the app opens on.
     ///   - sheet: A sheet from a Debug launch argument. Every value opens the settings sheet
     ///     at launch; `howToUse` and `about` also open that dialog over it.
-    init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil) {
+    ///   - habitsTab: The tab the Habits page opens on.
+    init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil, habitsTab: HabitsTab = .active) {
         _page = State(initialValue: startPage)
+        self.habitsTab = habitsTab
         _isSettingsPresented = State(initialValue: sheet != nil)
         _launchDialog = State(initialValue: sheet?.dialog)
     }
@@ -98,9 +103,11 @@ struct RootView: View {
         switch page {
         case .more:
             MoreToComePage()
-        case .day, .habits:
-            // These pages show the empty canvas.
+        case .day:
+            // This page shows the empty canvas.
             Color.clear
+        case .habits:
+            HabitsPage(store: habitStore, tab: habitsTab)
         }
     }
 

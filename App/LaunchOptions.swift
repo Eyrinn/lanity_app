@@ -31,6 +31,7 @@ enum BuildConfiguration: Sendable {
 ///   place of the database on the device.
 /// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. `howToUse` and
 ///   `about` also open the How to use or the About Lanity dialog over it.
+/// - `-habitsTab active|archived`: the tab the Habits page opens on.
 ///
 /// An argument with a value it does not know is ignored.
 struct LaunchOptions: Equatable, Sendable {
@@ -60,8 +61,10 @@ struct LaunchOptions: Equatable, Sendable {
     var now: Date?
     var seed: Seed?
     var sheet: Sheet?
+    var habitsTab: HabitsTab = .active
 
-    /// The standard start: Day, the device's clock and database, no sheet.
+    /// The standard start: Day, the device's clock and database, no sheet, and the Active tab
+    /// on Habits.
     static let standard = LaunchOptions()
 
     init() {}
@@ -73,6 +76,7 @@ struct LaunchOptions: Equatable, Sendable {
         now = values["-now"].flatMap(Self.moment)
         seed = values["-seed"].flatMap(Seed.init(rawValue:))
         sheet = values["-sheet"].flatMap(Sheet.init(rawValue:))
+        habitsTab = values["-habitsTab"].flatMap(HabitsTab.init(rawValue:)) ?? .active
     }
 
     /// The options of this launch.

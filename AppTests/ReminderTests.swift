@@ -222,8 +222,8 @@ private func eventually(_ condition: @MainActor () async -> Bool) async throws -
     #expect(all.count > pending.count)
     let calendar = Calendar(identifier: .gregorian)
     #expect(pending.map { calendar.date(from: $0.date) } == all.prefix(64).map(\.moment))
-    // Today's goal of Read is reached, so its first reminder is tomorrow's.
-    #expect(pending.first { $0.title == "📖 Read" }?.date.day == 24)
+    // Today's goal of Vitamins is reached, so its first reminder is tomorrow's.
+    #expect(pending.first { $0.title == "💊 Vitamins" }?.date.day == 24)
 }
 
 // MARK: Taps

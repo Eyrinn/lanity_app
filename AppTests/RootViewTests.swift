@@ -22,6 +22,8 @@ import Testing
 @Test func thePagesBuild() {
     _ = RootView().body
     _ = MoreToComePage().body
+    _ = HabitsPage(store: nil).body
+    _ = HabitsPage(store: nil, tab: .archived).body
     _ = SettingsSheet(settings: AppSettings(defaults: UserDefaults(suiteName: "RootViewTests")!)).body
     _ = HowToUseDialog().body
     _ = AboutDialog().body
