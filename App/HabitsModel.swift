@@ -18,8 +18,7 @@ import OSLog
 @MainActor
 @Observable
 final class HabitsModel {
-    /// The active habits, in the store's position order. Day is to use the same order once it
-    /// shows habits.
+    /// The active habits, in the store's position order, which Day uses too.
     private(set) var active: [HabitSnapshot] = []
     /// The archived habits, the one archived last first.
     private(set) var archived: [HabitSnapshot] = []
@@ -54,8 +53,7 @@ final class HabitsModel {
 
     /// Moves the active habits at `offsets` to before the habit at `destination`, as a list
     /// reports a drag. The new order shows at once, and the returned task saves it as the
-    /// store's position order, which Day is to use once it shows habits. Returns nil when the
-    /// order does not change.
+    /// store's position order, which Day uses too. Returns nil when the order does not change.
     @discardableResult
     func move(fromOffsets offsets: IndexSet, toOffset destination: Int) -> Task<Void, Never>? {
         var reordered = active
