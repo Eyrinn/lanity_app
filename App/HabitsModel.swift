@@ -104,16 +104,19 @@ final class HabitsModel {
     /// Saves `draft` from the habit editor at `moment`: a new habit for `.new`, or the edited
     /// habit. The goals take effect on the day `moment` counts for under `settings`, so an
     /// editor left open past the start of a new day saves them from the day of the save, and
-    /// the day the editor was opened keeps the goals it had. The returned task saves it.
-    @discardableResult
+    /// the day the editor was opened keeps the goals it had.
+    ///
+    /// - Returns: Whether the habit was saved. It is false when there is no store or the store
+    ///   refuses the save, so the editor can stay open with what the user entered.
     func saveFromEditor(_ draft: HabitDraft, for target: HabitEditorTarget, at moment: Date,
-                        settings: CalendarSettings, in timeZone: TimeZone) -> Task<Void, Never>? {
+                        settings: CalendarSettings, in timeZone: TimeZone) async -> Bool {
         let day = settings.day(of: moment, in: timeZone)
         switch target {
         case .new:
-            return create(draft, on: day, at: moment)
+            return await attempt { _ = try await $0.createHabit(draft, on: day, at: moment) }
         case .edit(let snapshot):
-            return update(snapshot.id, to: draft, on: day)
+            let id = snapshot.id
+            return await attempt { try await $0.updateHabit(id, to: draft, on: day) }
         }
     }
 
@@ -148,16 +151,23 @@ final class HabitsModel {
     /// Runs `change` on the store in a task, and returns the task. When the store refuses
     /// the change, shows the habits the store holds.
     private func save(_ change: @escaping @Sendable (any HabitStoring) async throws -> Void) -> Task<Void, Never>? {
-        guard let store else { return nil }
-        return Task {
-            do {
-                try await change(store)
-            } catch {
-                Self.logger.error("The habits could not be saved: \(String(describing: error), privacy: .public)")
-                if let habits = try? await store.habits() {
-                    show(habits)
-                }
+        guard store != nil else { return nil }
+        return Task { _ = await attempt(change) }
+    }
+
+    /// Runs `change` on the store and returns whether it was saved. With no store it is not.
+    /// When the store refuses the change, shows the habits the store holds.
+    private func attempt(_ change: @Sendable (any HabitStoring) async throws -> Void) async -> Bool {
+        guard let store else { return false }
+        do {
+            try await change(store)
+            return true
+        } catch {
+            Self.logger.error("The habits could not be saved: \(String(describing: error), privacy: .public)")
+            if let habits = try? await store.habits() {
+                show(habits)
             }
+            return false
         }
     }
 }

@@ -185,14 +185,15 @@ private let pastMidnight: Date = {
     var form = HabitForm(editing: snapshot, today: today)
     form.setDailyGoal(3)
     let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
-    await model.saveFromEditor(try form.draft(keeping: snapshot), for: .edit(snapshot),
-                               at: pastMidnight, settings: settings, in: .gmt)?.value
+    let saved = await model.saveFromEditor(try form.draft(keeping: snapshot), for: .edit(snapshot),
+                                           at: pastMidnight, settings: settings, in: .gmt)
+    #expect(saved)
 
-    let saved = try #require(try await store.habits().first { $0.id == id })
+    let stored = try #require(try await store.habits().first { $0.id == id })
     let nextDay = today.adding(days: 1)
-    #expect(saved.history.rules.map(\.effectiveDay) == [created, nextDay])
-    #expect(saved.history.rule(on: today)?.goals.dailyGoal == 2)
-    #expect(saved.history.rule(on: nextDay)?.goals.dailyGoal == 3)
+    #expect(stored.history.rules.map(\.effectiveDay) == [created, nextDay])
+    #expect(stored.history.rule(on: today)?.goals.dailyGoal == 2)
+    #expect(stored.history.rule(on: nextDay)?.goals.dailyGoal == 3)
 }
 
 @MainActor
@@ -204,11 +205,45 @@ private let pastMidnight: Date = {
     var form = HabitForm(month: today.calendarMonth)
     form.name = "Water"
     let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
-    await model.saveFromEditor(try form.draft(keeping: nil), for: .new,
-                               at: pastMidnight, settings: settings, in: .gmt)?.value
+    let isSaved = await model.saveFromEditor(try form.draft(keeping: nil), for: .new,
+                                             at: pastMidnight, settings: settings, in: .gmt)
+    #expect(isSaved)
 
     let saved = try #require(try await store.habits().first)
     #expect(saved.history.rules.map(\.effectiveDay) == [today.adding(days: 1)])
+}
+
+@MainActor
+@Test func aSaveWithNoStoreReportsThatTheHabitWasNotSaved() async throws {
+    let model = HabitsModel(store: nil)
+    var form = HabitForm(month: today.calendarMonth)
+    form.name = "Water"
+    let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
+
+    let saved = await model.saveFromEditor(try form.draft(keeping: nil), for: .new,
+                                           at: moment, settings: settings, in: .gmt)
+
+    #expect(!saved)
+}
+
+@MainActor
+@Test func aSaveTheStoreRefusesReportsThatTheHabitWasNotSaved() async throws {
+    let store = try LocalDatabase.inMemory()
+    let ids = try await addHabits(["Teeth"], to: store)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+    let snapshot = try #require(model.active.first)
+    // The habit is gone from the store while its editor is open, so the store refuses the save.
+    try await store.deleteHabit(ids[0])
+    var form = HabitForm(editing: snapshot, today: today)
+    form.setDailyGoal(3)
+    let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
+
+    let saved = await model.saveFromEditor(try form.draft(keeping: snapshot), for: .edit(snapshot),
+                                           at: moment, settings: settings, in: .gmt)
+
+    #expect(!saved)
+    #expect(model.active.isEmpty)
 }
 
 @MainActor

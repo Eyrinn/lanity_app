@@ -52,6 +52,10 @@ struct HabitEditor: View {
     @State private var isStepWheelOpen = false
     @State private var isEmojiKeyboardOpen = false
     @State private var isDeleteConfirmationPresented = false
+    /// Whether a save is running. Save cannot be tapped again until the store answers.
+    @State private var isSaving = false
+    /// Whether the message that the habit was not saved is shown.
+    @State private var isSaveFailurePresented = false
     /// How far the next press of the daily goal's plus or minus moves it, which grows while
     /// the button is held.
     @State private var dailyGoalHold = HoldAcceleration()
@@ -122,7 +126,7 @@ struct HabitEditor: View {
             NavigationBar(
                 title,
                 leading: .close { dismiss() },
-                confirm: HeaderAction("Save", isEnabled: form.canSave, action: save)
+                confirm: HeaderAction("Save", isEnabled: form.canSave && !isSaving, action: save)
             )
             .dynamicTypeSize(...DynamicTypeSize.large)
             .padding(.horizontal, sides)
@@ -175,6 +179,12 @@ struct HabitEditor: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The habit and its whole history will be deleted for good. This can’t be undone. To keep the history, archive it instead.")
+        }
+        // The editor stays open with what the user entered, so Save can be tapped again.
+        .alert("Habit not saved", isPresented: $isSaveFailurePresented) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Your changes are still here. Tap Save to try again.")
         }
         .task {
             guard confirmsDeleteOnAppear else { return }
@@ -478,11 +488,21 @@ struct HabitEditor: View {
     // MARK: - Actions
 
     private func save() {
-        guard form.canSave, let draft = try? form.draft(keeping: target.snapshot) else { return }
+        guard form.canSave, !isSaving, let draft = try? form.draft(keeping: target.snapshot) else { return }
         // The day is read at Save, not when the sheet opened, so an editor left open past the
         // start of a new day saves its goals from the new day.
-        model.saveFromEditor(draft, for: target, at: clock.now, settings: calendarSettings, in: .current)
-        dismiss()
+        let moment = clock.now
+        isSaving = true
+        Task {
+            let saved = await model.saveFromEditor(draft, for: target, at: moment,
+                                                   settings: calendarSettings, in: .current)
+            isSaving = false
+            if saved {
+                dismiss()
+            } else {
+                isSaveFailurePresented = true
+            }
+        }
     }
 
     private func archive() {

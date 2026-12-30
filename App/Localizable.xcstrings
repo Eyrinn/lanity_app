@@ -985,6 +985,17 @@
         }
       }
     },
+    "Habit not saved" : {
+      "comment" : "The title of the message the habit editor shows when the habit could not be saved.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичку не збережено"
+          }
+        }
+      }
+    },
     "Habits" : {
       "comment" : "The name of the page that lists the habits.",
       "localizations" : {
@@ -1190,6 +1201,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В архіві порожньо"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "The button that closes the message that the habit was not saved.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -1715,6 +1737,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Коли звичка досягає сьогоднішньої мети, вона переходить у «Виконано»."
+          }
+        }
+      }
+    },
+    "Your changes are still here. Tap Save to try again." : {
+      "comment" : "The message the habit editor shows when the habit could not be saved.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни на місці. Натисніть «Зберегти», щоб спробувати ще раз."
           }
         }
       }
