@@ -50,7 +50,8 @@ struct DayText {
     ///
     /// A plural form needs its number in a string of the app's strings, so the other preset
     /// units take the value with its unit that the Habits page writes, such as "2 times", and
-    /// leave out the number in front of the unit.
+    /// leave out everything in front of the unit's first letter. That is the number with every
+    /// grouping mark of `locale`, such as the apostrophe in "8’000 steps", and the space after it.
     func unit(_ unit: String, goal: Int) -> String {
         switch unit {
         case "minutes":
@@ -62,7 +63,7 @@ struct DayText {
         case "ml":
             summary.unitName(unit)
         case _ where HabitSummary.presetUnits.contains(unit):
-            String(summary.amount(goal, unit: unit).drop { $0.isNumber || $0.isWhitespace || $0 == "," || $0 == "." })
+            String(summary.amount(goal, unit: unit).drop { !$0.isLetter })
         default:
             unit
         }

@@ -245,6 +245,17 @@ private func ukrainian() throws -> DayText {
     #expect(ukrainian.unit("minutes", goal: 30) != summary.unitName("minutes"))
 }
 
+/// A locale can group thousands with a mark that is not a comma, a period or a space, such as
+/// the apostrophe of English in Switzerland ("8’000 steps"). No part of the number stays in
+/// the unit.
+@Test func theUnitKeepsNoPartOfTheNumberInAnyGrouping() {
+    let swiss = DayText(locale: Locale(identifier: "en_CH"), bundle: .main)
+    let summary = HabitSummary(locale: swiss.locale, bundle: swiss.bundle)
+    #expect(summary.amount(8000, unit: "steps") != "8000 steps")
+    #expect(swiss.unit("steps", goal: 8000) == "steps")
+    #expect(swiss.unit("pages", goal: 1000) == "pages")
+}
+
 // MARK: - The demo states
 
 @MainActor
