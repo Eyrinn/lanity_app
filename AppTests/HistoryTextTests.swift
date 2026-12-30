@@ -87,9 +87,44 @@ private func moment(_ day: Int, _ hour: Int, _ minute: Int, year: Int = 2026) ->
         != english.spokenTotal(2, of: 2, unit: "times", isDone: true))
 }
 
+@Test func theSheetThatMarksAPastDayWritesItsNotes() {
+    let monday = Day(year: 2026, month: 12, day: 21)
+    #expect(english.markNote(for: monday, today: today, dailyGoal: 2, unit: "times")
+        == "Counts toward the goal that was in force on Mon, Dec 21 (2 times). The entry keeps the date and time you enter it.")
+    #expect(english.alreadyDoneNote(for: monday, today: today, value: 2, dailyGoal: 2, unit: "times")
+        == "Already done: Mon, Dec 21 has 2 of 2 times. Pick another day to add a step.")
+    #expect(english.markPastDayTitle == "Mark a past day")
+    #expect(english.calendarLegend(hasClosedPastDay: false) == "Done. Days from today on can’t be marked.")
+    #expect(english.calendarLegend(hasClosedPastDay: true) == "Done. Grey days can’t be marked.")
+}
+
+@Test func theCalendarNamesItsMonthAndItsDays() {
+    #expect(english.monthTitle(Month(year: 2026, month: 12)) == "December 2026")
+    #expect(english.spokenDay(Day(year: 2026, month: 12, day: 21)) == "Monday, December 21, 2026")
+}
+
+@Test func theSheetThatMarksAPastDayReadsInUkrainian() throws {
+    let text = try ukrainian()
+    let monday = Day(year: 2026, month: 12, day: 21)
+    let note = text.markNote(for: monday, today: today, dailyGoal: 2, unit: "times")
+    #expect(note != english.markNote(for: monday, today: today, dailyGoal: 2, unit: "times"))
+    #expect(note.contains(text.dayTitle(monday, today: today)))
+    let done = text.alreadyDoneNote(for: monday, today: today, value: 2, dailyGoal: 2, unit: "times")
+    #expect(done.contains(text.spokenTotal(2, of: 2, unit: "times", isDone: false)))
+    #expect(!done.contains("Already done"))
+    #expect(text.markPastDayTitle != english.markPastDayTitle)
+    #expect(text.monthTitle(Month(year: 2026, month: 12)).contains("2026"))
+    #expect(!text.monthTitle(Month(year: 2026, month: 12)).contains("December"))
+    for isClosed in [false, true] {
+        #expect(text.calendarLegend(hasClosedPastDay: isClosed) != english.calendarLegend(hasClosedPastDay: isClosed))
+    }
+}
+
 /// The texts of the history page that are not built from numbers have a Ukrainian translation.
 @Test(arguments: ["This week", "days done", "Mark a past day", "Nothing recorded", "Backfilled", "Corrected",
-                  "Hidden from Day. Its history is kept.", "Edit"])
+                  "Hidden from Day. Its history is kept.", "Edit", "Day", "Amount", "shown on this entry",
+                  "Previous month", "Next month", "Past day not saved", "Closes the calendar.",
+                  "Opens a calendar to choose the day.", "done"])
 func theHistoryLabelsAreTranslatedIntoUkrainian(_ label: String) throws {
     let path = try #require(Bundle.main.path(forResource: "uk", ofType: "lproj"))
     let ukrainian = try #require(Bundle(path: path))

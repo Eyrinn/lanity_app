@@ -280,3 +280,70 @@ private let pastMidnight: Date = {
     #expect(model.active.map(\.habit.name) == ["Water"])
     #expect(try await store.habits().map(\.habit.name) == ["Water"])
 }
+
+/// A habit with a goal of `goal` from Monday, December 14, and the model that shows it.
+@MainActor
+private func modelWithHabit(goal: Int, in store: any HabitStoring) async throws -> (HabitsModel, Habit.ID) {
+    let draft = try HabitDraft(name: "Teeth", emoji: "🦷", unit: "times", goals: HabitGoals(dailyGoal: goal))
+    let id = try await store.createHabit(draft, on: Day(year: 2026, month: 12, day: 14), at: moment)
+    let model = HabitsModel(store: store)
+    model.show(try await store.habits())
+    return (model, id)
+}
+
+@MainActor
+@Test func markingMondayOnWednesdayMakesMondayDoneWithABackfillEntry() async throws {
+    let store = try LocalDatabase.inMemory()
+    let (model, id) = try await modelWithHabit(goal: 2, in: store)
+    let monday = Day(year: 2026, month: 12, day: 21)
+
+    // `moment` is on Wednesday, December 23.
+    let saved = await model.markPastDay(monday, of: id, adding: 2, at: moment,
+                                        settings: CalendarSettings(firstWeekday: .monday), in: .gmt)
+
+    #expect(saved)
+    let history = try #require(try await store.habits().first).history
+    #expect(history.value(on: monday) == 2)
+    #expect(history.isDone(monday))
+    #expect(history.value(on: today) == 0)
+    let entry = try #require(history.entries.first)
+    #expect(history.entries.count == 1)
+    #expect((entry.day, entry.delta, entry.kind) == (monday, 2, .backfill))
+    // The entry keeps the moment it was entered, not a moment of the day it counts for.
+    #expect(entry.recordedAt == moment)
+    let text = HistoryText(locale: Locale(identifier: "en_US@hours=h23"), timeZone: .gmt)
+    #expect(text.entered(at: entry.recordedAt, now: moment).hasPrefix("Entered Wed, Dec 23 at "))
+}
+
+@MainActor
+@Test func aMarkedAmountIsAddedToWhatTheDayAlreadyHas() async throws {
+    let store = try LocalDatabase.inMemory()
+    let (model, id) = try await modelWithHabit(goal: 3, in: store)
+    let monday = Day(year: 2026, month: 12, day: 21)
+    try await store.recordStep(for: id, on: monday, at: moment)
+    model.show(try await store.habits())
+
+    let saved = await model.markPastDay(monday, of: id, adding: 1, at: moment,
+                                        settings: CalendarSettings(firstWeekday: .monday), in: .gmt)
+
+    #expect(saved)
+    let history = try #require(try await store.habits().first).history
+    #expect(history.value(on: monday) == 2)
+    #expect(history.entries.filter { $0.kind == .backfill }.map(\.delta) == [1])
+}
+
+@MainActor
+@Test func anAmountTheStoreRefusesIsReportedAndWritesNothing() async throws {
+    let store = try LocalDatabase.inMemory()
+    let (model, id) = try await modelWithHabit(goal: 2, in: store)
+    let settings = CalendarSettings(firstWeekday: .monday)
+    let monday = Day(year: 2026, month: 12, day: 21)
+
+    // Past the goal, and today, which is not a past day.
+    #expect(await model.markPastDay(monday, of: id, adding: 3, at: moment, settings: settings, in: .gmt) == false)
+    #expect(await model.markPastDay(today, of: id, adding: 1, at: moment, settings: settings, in: .gmt) == false)
+    #expect(await HabitsModel(store: nil).markPastDay(monday, of: id, adding: 1, at: moment,
+                                                      settings: settings, in: .gmt) == false)
+
+    #expect(try await store.habits().first?.history.entries.isEmpty == true)
+}
