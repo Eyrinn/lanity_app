@@ -8,11 +8,13 @@ import Observation
 import OSLog
 
 /// The habits the Habits page lists, as the habit store holds them, and the changes the page
-/// makes to them: a new order of the active habits, and an archived habit restored.
+/// and its habit editor make to them: a new order of the active habits, an archived habit
+/// restored, and a habit created, changed, archived or deleted.
 ///
-/// The model follows the store: it shows the habits the store reported last. A change shows
-/// at once, and the store's next report confirms it. When the store refuses a change, the
-/// model shows the habits as the store holds them again.
+/// The model follows the store: it shows the habits the store reported last. A new order, a
+/// restored habit, an archived habit and a deleted habit show at once, and the store's next
+/// report confirms them. A created or changed habit shows only with the store's next report.
+/// When the store refuses a change, the model shows the habits as the store holds them again.
 @MainActor
 @Observable
 final class HabitsModel {
@@ -84,6 +86,58 @@ final class HabitsModel {
         return save { try await $0.restoreHabit(id) }
     }
 
+    /// Adds a new active habit from `draft`, after the other active habits, with goals that
+    /// take effect on `day`. The returned task saves it, and the store's next report shows it.
+    @discardableResult
+    func create(_ draft: HabitDraft, on day: Day, at moment: Date) -> Task<Void, Never>? {
+        save { _ = try await $0.createHabit(draft, on: day, at: moment) }
+    }
+
+    /// Saves `draft` for the habit `id`. Its name, emoji and unit change for its whole history;
+    /// goals that differ from the ones in force on `day` take effect on `day`, so past days
+    /// keep the goals they had. The returned task saves it.
+    @discardableResult
+    func update(_ id: Habit.ID, to draft: HabitDraft, on day: Day) -> Task<Void, Never>? {
+        save { try await $0.updateHabit(id, to: draft, on: day) }
+    }
+
+    /// Saves `draft` from the habit editor at `moment`: a new habit for `.new`, or the edited
+    /// habit. The goals take effect on the day `moment` counts for under `settings`, so an
+    /// editor left open past the start of a new day saves them from the day of the save, and
+    /// the day the editor was opened keeps the goals it had.
+    ///
+    /// - Returns: Whether the habit was saved. It is false when there is no store or the store
+    ///   refuses the save, so the editor can stay open with what the user entered.
+    func saveFromEditor(_ draft: HabitDraft, for target: HabitEditorTarget, at moment: Date,
+                        settings: CalendarSettings, in timeZone: TimeZone) async -> Bool {
+        let day = settings.day(of: moment, in: timeZone)
+        switch target {
+        case .new:
+            return await attempt { _ = try await $0.createHabit(draft, on: day, at: moment) }
+        case .edit(let snapshot):
+            let id = snapshot.id
+            return await attempt { try await $0.updateHabit(id, to: draft, on: day) }
+        }
+    }
+
+    /// Archives the active habit `id` at `moment`: it leaves the active habits at once, keeps
+    /// its history, and the store's next report lists it among the archived ones. The returned
+    /// task saves it.
+    @discardableResult
+    func archive(_ id: Habit.ID, at moment: Date) -> Task<Void, Never>? {
+        active.removeAll { $0.id == id }
+        return save { try await $0.archiveHabit(id, at: moment) }
+    }
+
+    /// Deletes the habit `id` with its whole history. It leaves the page at once, and the
+    /// returned task deletes it from the store.
+    @discardableResult
+    func delete(_ id: Habit.ID) -> Task<Void, Never>? {
+        active.removeAll { $0.id == id }
+        archived.removeAll { $0.id == id }
+        return save { try await $0.deleteHabit(id) }
+    }
+
     /// Splits the store's habits into the active ones, in position order, and the archived
     /// ones, the one archived last first.
     func show(_ habits: [HabitSnapshot]) {
@@ -97,16 +151,23 @@ final class HabitsModel {
     /// Runs `change` on the store in a task, and returns the task. When the store refuses
     /// the change, shows the habits the store holds.
     private func save(_ change: @escaping @Sendable (any HabitStoring) async throws -> Void) -> Task<Void, Never>? {
-        guard let store else { return nil }
-        return Task {
-            do {
-                try await change(store)
-            } catch {
-                Self.logger.error("The habits could not be saved: \(String(describing: error), privacy: .public)")
-                if let habits = try? await store.habits() {
-                    show(habits)
-                }
+        guard store != nil else { return nil }
+        return Task { _ = await attempt(change) }
+    }
+
+    /// Runs `change` on the store and returns whether it was saved. With no store it is not.
+    /// When the store refuses the change, shows the habits the store holds.
+    private func attempt(_ change: @Sendable (any HabitStoring) async throws -> Void) async -> Bool {
+        guard let store else { return false }
+        do {
+            try await change(store)
+            return true
+        } catch {
+            Self.logger.error("The habits could not be saved: \(String(describing: error), privacy: .public)")
+            if let habits = try? await store.habits() {
+                show(habits)
             }
+            return false
         }
     }
 }

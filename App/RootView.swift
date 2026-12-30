@@ -22,6 +22,8 @@ struct RootView: View {
     @State private var launchDialog: SettingsDialog?
     /// The tab the Habits page opens on.
     private let habitsTab: HabitsTab
+    /// The habit editor open over Habits at launch, from a Debug launch argument.
+    private let editorLaunch: HabitEditorLaunch.Request?
 
     @Environment(AppSettings.self) private var settings
     @Environment(PageRequest.self) private var pageRequest: PageRequest?
@@ -29,13 +31,17 @@ struct RootView: View {
 
     /// - Parameters:
     ///   - startPage: The page the app opens on.
-    ///   - sheet: A sheet from a Debug launch argument. Every value opens the settings sheet
-    ///     at launch; `howToUse` and `about` also open that dialog over it.
+    ///   - sheet: A sheet from a Debug launch argument. `settings` opens the settings sheet
+    ///     at launch; `howToUse` and `about` also open that dialog over it. The habit editor's
+    ///     sheets come through `editorLaunch`.
     ///   - habitsTab: The tab the Habits page opens on.
-    init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil, habitsTab: HabitsTab = .active) {
+    ///   - editorLaunch: The habit editor open over Habits at launch.
+    init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil, habitsTab: HabitsTab = .active,
+         editorLaunch: HabitEditorLaunch.Request? = nil) {
         _page = State(initialValue: startPage)
         self.habitsTab = habitsTab
-        _isSettingsPresented = State(initialValue: sheet != nil)
+        self.editorLaunch = editorLaunch
+        _isSettingsPresented = State(initialValue: sheet?.isSettings ?? false)
         _launchDialog = State(initialValue: sheet?.dialog)
     }
 
@@ -84,7 +90,7 @@ struct RootView: View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(Page.allCases) { page in
-                    content(of: page)
+                    content(of: page, insets: insets)
                         .padding(.horizontal, insets.sides)
                         .padding(.bottom, insets.bottom)
                         .containerRelativeFrame([.horizontal, .vertical])
@@ -99,7 +105,7 @@ struct RootView: View {
         .scrollContentBackground(.hidden)
     }
 
-    @ViewBuilder private func content(of page: Page) -> some View {
+    @ViewBuilder private func content(of page: Page, insets: PageInsets) -> some View {
         switch page {
         case .more:
             MoreToComePage()
@@ -107,7 +113,7 @@ struct RootView: View {
             // This page shows the empty canvas.
             Color.clear
         case .habits:
-            HabitsPage(store: habitStore, tab: habitsTab)
+            HabitsPage(store: habitStore, tab: habitsTab, sides: insets.sides, editorLaunch: editorLaunch)
         }
     }
 

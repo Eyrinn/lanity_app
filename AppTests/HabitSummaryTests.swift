@@ -119,3 +119,71 @@ private func ukrainian() throws -> HabitSummary {
     #expect(!waterLine.contains("2000") && !waterLine.contains("2,000"))
     #expect(summary.days(Set(Weekday.allCases), firstWeekday: .monday) != "Every day")
 }
+
+// MARK: - The habit editor
+
+@Test func theEditorWritesTheStepWithItsUnit() {
+    #expect(english.step(1, unit: "times") == "+1 time")
+    #expect(english.step(250, unit: "ml") == "+250 ml")
+    #expect(english.step(3, unit: "laps") == "+3 laps")
+}
+
+@Test func theEditorNamesAPresetUnitForAnyAmountAndACustomUnitAsTyped() {
+    for unit in HabitSummary.presetUnits {
+        #expect(english.unitName(unit) == unit)
+    }
+    #expect(english.unitName("laps of pool") == "laps of pool")
+}
+
+@Test func theEditorSumsUpTheSelectedDays() {
+    #expect(english.selectedDays(Set(Weekday.allCases)) == "Every day")
+    #expect(english.selectedDays([.monday, .tuesday, .wednesday, .thursday, .friday]) == "Weekdays")
+    #expect(english.selectedDays([.tuesday, .saturday, .sunday]) == "3 days")
+    #expect(english.selectedDays([.monday]) == "1 day")
+}
+
+@Test func theEditorWritesTheQuotaAndTheNotes() {
+    #expect(english.quotaValue(6, of: 7) == "6 of 7")
+    #expect(english.suggestedNote(26, monthDays: 31) == "Suggested from the weekly quota: 26 of 31 days.")
+    #expect(english.stepNote(dailyGoal: 2000, unit: "ml")
+        == "Each + on Day adds this amount: from 1 to the daily goal (2,000 ml).")
+}
+
+@Test func theDayChipsShowTheFirstLetterAndVoiceOverReadsTheName() {
+    #expect(english.weekdayLetter(.monday) == "M")
+    #expect(english.weekdayLetter(.sunday) == "S")
+    #expect(english.weekdayName(.monday) == "Monday")
+}
+
+@Test func inUkrainianTheEditorTextsAreTranslated() throws {
+    let summary = try ukrainian()
+    for unit in HabitSummary.presetUnits where unit != "ml" {
+        #expect(summary.unitName(unit) != english.unitName(unit))
+    }
+    #expect(summary.selectedDays(Set(Weekday.allCases)) != "Every day")
+    #expect(summary.quotaValue(6, of: 7) != english.quotaValue(6, of: 7))
+    #expect(summary.quotaValue(6, of: 7).hasPrefix("6 ") && summary.quotaValue(6, of: 7).hasSuffix(" 7"))
+    #expect(summary.stepNote(dailyGoal: 2, unit: "times").contains(summary.amount(2, unit: "times")))
+    let locale = Locale(identifier: "uk_UA")
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = locale
+    #expect(summary.weekdayName(.monday).lowercased(with: locale) == calendar.standaloneWeekdaySymbols[1].lowercased(with: locale))
+}
+
+@Test func inUkrainianTheDaysOfTheMonthTakeTheFormTheNumberNeeds() throws {
+    let summary = try ukrainian()
+    let thirtyOne = summary.suggestedNote(26, monthDays: 31)
+    let thirty = summary.suggestedNote(26, monthDays: 30)
+    let twentyEight = summary.suggestedNote(20, monthDays: 28)
+    #expect(thirtyOne != english.suggestedNote(26, monthDays: 31))
+    #expect(thirtyOne.contains("26") && thirtyOne.contains("31"))
+    // 31 ends in 1 and takes another form of the word for days than 30 and 28, which share one.
+    let wordAfter = { (note: String, number: String) in
+        note.components(separatedBy: number + " ").last ?? ""
+    }
+    #expect(wordAfter(thirtyOne, "31") != wordAfter(thirty, "30"))
+    #expect(wordAfter(thirty, "30") == wordAfter(twentyEight, "28"))
+    // A count of days takes the form for one, a few or many.
+    let counts = [1, 2, 5].map { summary.selectedDays(Set(Weekday.allCases.prefix($0))) }
+    #expect(Set(counts.map { $0.dropFirst(2) }).count == 3)
+}

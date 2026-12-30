@@ -5,7 +5,8 @@
 import Core
 import Foundation
 
-/// How the Habits page writes a habit's goals, its unit and the day it was archived.
+/// How the Habits page and the habit editor write a habit's goals, its unit, its days and the
+/// day it was archived.
 ///
 /// Each text is in the language of `bundle`, and its numbers, day names and dates follow
 /// `locale`. The app passes its own bundle and the locale it runs in; a test passes another
@@ -109,6 +110,97 @@ struct HabitSummary {
         let date = moment.formatted(style)
         return String(localized: "Archived \(date)", bundle: bundle, locale: locale,
                       comment: "The day a habit was archived, such as \"Archived Nov 30\".")
+    }
+
+    // MARK: - The habit editor
+
+    /// The name of a unit for any amount, such as "times" or "minutes", as the editor's Unit
+    /// row and Unit page show it. A custom unit is shown as typed.
+    func unitName(_ unit: String) -> String {
+        switch unit {
+        case "times":
+            String(localized: "times", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit times, for any amount, as the habit editor lists it.")
+        case "minutes":
+            String(localized: "minutes", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit minutes, for any amount, as the habit editor lists it.")
+        case "hours":
+            String(localized: "hours", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit hours, for any amount, as the habit editor lists it.")
+        case "ml":
+            String(localized: "ml", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit millilitres, for any amount, as the habit editor lists it.")
+        case "glasses":
+            String(localized: "glasses", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit glasses, for any amount, as the habit editor lists it.")
+        case "bottles":
+            String(localized: "bottles", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit bottles, for any amount, as the habit editor lists it.")
+        case "pages":
+            String(localized: "pages", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit pages, for any amount, as the habit editor lists it.")
+        case "steps":
+            String(localized: "steps", bundle: bundle, locale: locale,
+                   comment: "The name of the preset unit steps, for any amount, as the habit editor lists it.")
+        default:
+            unit
+        }
+    }
+
+    /// The amount one tap adds, such as "+1 time" or "+250 ml".
+    func step(_ step: Int, unit: String) -> String {
+        "+" + amount(step, unit: unit)
+    }
+
+    /// The selected days, as the editor's Days row sums them up: "Every day" for all seven,
+    /// "Weekdays" for Monday to Friday, and otherwise their count, such as "3 days".
+    func selectedDays(_ weekdays: Set<Weekday>) -> String {
+        if weekdays.count == Weekday.allCases.count || weekdays == Self.workdays {
+            return days(weekdays, firstWeekday: .monday)
+        }
+        return String(localized: "\(weekdays.count) days", bundle: bundle, locale: locale,
+                      comment: "The number of weekdays a habit is scheduled on, such as \"3 days\".")
+    }
+
+    /// The weekly quota out of the selected days, as the editor's stepper shows it, such as
+    /// "6 of 7".
+    func quotaValue(_ quota: Int, of days: Int) -> String {
+        String(localized: "\(quota) of \(days)", bundle: bundle, locale: locale,
+               comment: "The weekly quota in the habit editor's stepper: the done days the week asks for, of the selected days.")
+    }
+
+    /// The note under the monthly goal, such as "Suggested from the weekly quota: 26 of 31 days."
+    ///
+    /// - Parameters:
+    ///   - suggested: The monthly goal the weekly quota suggests.
+    ///   - monthDays: The number of days in the month.
+    func suggestedNote(_ suggested: Int, monthDays: Int) -> String {
+        String(localized: "Suggested from the weekly quota: \(suggested) of \(monthDays) days.",
+               bundle: bundle, locale: locale,
+               comment: "The note under the monthly goal: the goal the weekly quota suggests, of the days in the month.")
+    }
+
+    /// The note under the goal while the step wheel is open, such as "Each + on Day adds this
+    /// amount: from 1 to the daily goal (2,000 ml)."
+    func stepNote(dailyGoal: Int, unit: String) -> String {
+        let goal = amount(dailyGoal, unit: unit)
+        return String(localized: "Each + on Day adds this amount: from 1 to the daily goal (\(goal)).",
+                      bundle: bundle, locale: locale,
+                      comment: "The note under the goal while the step per tap wheel is open. The value is the daily goal with its unit.")
+    }
+
+    /// The one-letter label of a weekday's chip, such as "M" for Monday.
+    func weekdayLetter(_ weekday: Weekday) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        return calendar.veryShortStandaloneWeekdaySymbols[weekday.rawValue - 1].uppercased(with: locale)
+    }
+
+    /// The full name of a weekday, such as "Monday", which VoiceOver reads for its chip.
+    func weekdayName(_ weekday: Weekday) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        return capitalized(calendar.standaloneWeekdaySymbols[weekday.rawValue - 1])
     }
 
     /// Monday to Friday.

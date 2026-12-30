@@ -32,14 +32,39 @@ private let app = "/Applications/Lanity.app/Lanity"
         let options = LaunchOptions(arguments: [app, "-startPage", page.rawValue], configuration: .debug)
         #expect(options.startPage == page)
     }
-    for sheet in ["settings", "howToUse", "about"] {
-        let options = LaunchOptions(arguments: [app, "-sheet", sheet], configuration: .debug)
-        #expect(options.sheet?.rawValue == sheet)
+    let sheets: [String: LaunchOptions.Sheet] = [
+        "settings": .settings, "howToUse": .howToUse, "about": .about, "newHabit": .newHabit,
+        "editHabit:2": .editHabit(2), "deleteHabit:0": .deleteHabit(0),
+    ]
+    for (argument, sheet) in sheets {
+        let options = LaunchOptions(arguments: [app, "-sheet", argument], configuration: .debug)
+        #expect(options.sheet == sheet, "-sheet \(argument)")
     }
     #expect(LaunchOptions(arguments: [app, "-seed", "empty"], configuration: .debug).seed == .empty)
     for tab in HabitsTab.allCases {
         let options = LaunchOptions(arguments: [app, "-habitsTab", tab.rawValue], configuration: .debug)
         #expect(options.habitsTab == tab)
+    }
+}
+
+@Test func theEditorSheetsOpenTheHabitEditorAndNotTheSettingsSheet() {
+    let edit = LaunchOptions(arguments: [app, "-sheet", "editHabit:1", "-editorScroll", "manage"],
+                             configuration: .debug)
+    #expect(edit.sheet?.isSettings == false)
+    #expect(edit.editorLaunch == HabitEditorLaunch.Request(editor: .edit(index: 1, confirmsDelete: false),
+                                                           scrollTo: .manage))
+    let delete = LaunchOptions(arguments: [app, "-sheet", "deleteHabit:0"], configuration: .debug)
+    #expect(delete.editorLaunch?.editor == .edit(index: 0, confirmsDelete: true))
+    let new = LaunchOptions(arguments: [app, "-sheet", "newHabit"], configuration: .debug)
+    #expect(new.editorLaunch?.editor == .new)
+    #expect(LaunchOptions(arguments: [app, "-sheet", "about"], configuration: .debug).sheet?.isSettings == true)
+    #expect(LaunchOptions(arguments: [app, "-sheet", "about"], configuration: .debug).editorLaunch == nil)
+}
+
+@Test func anEditorSheetWithABadIndexIsIgnored() {
+    for argument in ["editHabit", "editHabit:", "editHabit:-1", "editHabit:x", "renameHabit:1", "editHabit:1:2"] {
+        #expect(LaunchOptions(arguments: [app, "-sheet", argument], configuration: .debug).sheet == nil,
+                "-sheet \(argument)")
     }
 }
 
@@ -56,7 +81,7 @@ private let app = "/Applications/Lanity.app/Lanity"
 @Test func anArgumentWithAnUnknownValueIsIgnored() {
     let options = LaunchOptions(
         arguments: [app, "-startPage", "settings", "-now", "yesterday", "-seed", "full", "-sheet", "help",
-                    "-habitsTab", "deleted"],
+                    "-habitsTab", "deleted", "-editorScroll", "notes"],
         configuration: .debug
     )
     #expect(options == .standard)
@@ -69,7 +94,7 @@ private let app = "/Applications/Lanity.app/Lanity"
 @Test func aReleaseBuildIgnoresTheLaunchArguments() {
     let options = LaunchOptions(
         arguments: [app, "-startPage", "habits", "-now", "2026-12-23T09:41:00Z",
-                    "-seed", "demo", "-sheet", "settings", "-habitsTab", "archived"],
+                    "-seed", "demo", "-sheet", "editHabit:0", "-editorScroll", "manage", "-habitsTab", "archived"],
         configuration: .release
     )
     #expect(options == .standard)
