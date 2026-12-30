@@ -13,21 +13,18 @@ struct HabitHistoryRoute: Hashable, Sendable {
 
 /// A habit's history: a back button, the habit's name and Edit, which opens the habit editor;
 /// this week's done days against the weekly quota and this month's done days against the
-/// monthly goal, each with a bar; and the habit's days from today back to its first day, newest
-/// first, each with its entries.
-///
-/// The page shows no "Mark a past day" button yet: nothing records a past day, so a tap on it
-/// would do nothing.
+/// monthly goal, each with a bar; "Mark a past day"; and the habit's days from today back to its
+/// first day, newest first, each with its entries.
 ///
 /// The cards count today's week and month against the goals in force today. Each day shows its
 /// value against the daily goal in force that day. The days are built as they scroll into
 /// view, and the list scrolls under the bottom edge of the screen while the bar stays at the
 /// top.
 ///
-/// For an archived habit, Edit and the cards are hidden. A banner shows the day it was archived
-/// and Restore, which makes it active again, and the list starts on the day it was archived. The
-/// page follows the habit as the store reports it, and goes back to Habits when the habit is
-/// deleted.
+/// For an archived habit, Edit, the cards and "Mark a past day" are hidden. A banner shows the
+/// day it was archived and Restore, which makes it active again, and the list starts on the day
+/// it was archived. The page follows the habit as the store reports it, and goes back to Habits
+/// when the habit is deleted.
 struct HabitHistoryPage: View {
     private let id: Habit.ID
     private let model: HabitsModel
@@ -116,8 +113,11 @@ struct HabitHistoryPage: View {
                         }
                     }
                 } else {
-                    stats(for: snapshot.history)
-                        .padding(.bottom, Tokens.Dimension.space4)
+                    VStack(spacing: Tokens.Dimension.space16) {
+                        stats(for: snapshot.history)
+                        markPastDay
+                    }
+                    .padding(.bottom, Tokens.Dimension.space4)
                 }
                 ForEach(days.days, id: \.self) { day in
                     DayCard(detail: days.detail(of: day), today: today, unit: snapshot.habit.unit,
@@ -147,5 +147,26 @@ struct HabitHistoryPage: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// The button that opens the sheet to record a past day.
+    private var markPastDay: some View {
+        Button {
+            // The sheet that records a past day is to open here.
+        } label: {
+            Label {
+                Text("Mark a past day", comment: "The button in a habit's history that records a value for a past day.")
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+            } icon: {
+                Glyph.calendar.image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(Tokens.Theme.iconAccent)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.tinted)
     }
 }

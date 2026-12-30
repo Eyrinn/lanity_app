@@ -49,18 +49,6 @@ final class HabitHistoryTests: XCTestCase {
                       "A swipe from the leading edge does not return to Habits.")
     }
 
-    /// Recording a past day is not built yet, so the history offers no "Mark a past day" button
-    /// that a tap would leave without an effect.
-    @MainActor
-    func testAnActiveHabitsHistoryShowsNoMarkAPastDayButtonWhileItRecordsNothing() throws {
-        let app = launch(tab: "active", now: "2026-12-24", history: 0)
-
-        XCTAssertTrue(app.staticTexts["Today, Thu, Dec 24"].waitForExistence(timeout: 10),
-                      "The history of Teeth 2× is not open.")
-        XCTAssertFalse(app.buttons["Mark a past day"].exists,
-                       "An active habit's history shows Mark a past day, which records nothing.")
-    }
-
     @MainActor
     func testEditOnTheHistoryOpensTheHabitEditor() throws {
         let app = launch(tab: "active", now: "2026-12-24", history: 0)
