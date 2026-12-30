@@ -7,8 +7,9 @@ import Core
 import Foundation
 
 /// Invented habits for `-seed demo` in a Debug build: the active and archived habits of
-/// `samples`, each active one with a history of `historyDays` days and the reminders its sample
-/// gives. None of it is anybody's real data.
+/// `samples`, each with the reminders its sample gives. The first active habit has a history of
+/// `firstHabitHistoryDays` days, and every other active habit one of `historyDays` days. None of
+/// it is anybody's real data.
 ///
 /// Past values are written as the taps a person would make that day, at times of that day, so a
 /// habit's history reads like a real one. The first habit's history ends as a history page is
@@ -46,9 +47,10 @@ enum DemoHabits {
                      comment: "A demo habit's name, 40 characters long, for the state with a long name.")
             : String(localized: "Teeth 2×", comment: "A demo habit's name.")
         return [
+            // The first habit's days are written by `addFirstHabitDays`, so it has no past values
+            // and no taps today here.
             Sample(name: firstName,
                    emoji: "🦷", unit: "times", dailyGoal: 2, weeklyQuota: 6,
-                   pastValues: [2, 2, 1, 2, 2, 0, 2], tapsToday: 1,
                    reminderHours: [8, 21]),
             Sample(name: String(localized: "Water", comment: "A demo habit's name."),
                    emoji: "💧", unit: "ml", dailyGoal: 2000, step: 250, weeklyQuota: 5,
@@ -93,8 +95,11 @@ enum DemoHabits {
     private static let secondsPerDay: TimeInterval = 86_400
 
     /// Adds the habits to `store` in the order Habits lists them. An active habit is created
-    /// at `moment`, its goals take effect `historyDays` days before `today`, and it gets a
-    /// value on each past scheduled day and today's taps. An archived habit is created
+    /// at `moment`. The goals of the first one take effect `firstHabitHistoryDays` days before
+    /// `today`, and `addFirstHabitDays` writes its days, so its sample's `pastValues` and
+    /// `tapsToday` are not read. The goals of every other active habit take effect `historyDays`
+    /// days before `today`, and it gets a value on each past scheduled day and today's taps, as
+    /// its sample gives them. An archived habit is created
     /// `archivedHistoryDays` days before `moment` and is archived the number of days before
     /// `moment` its sample gives; the first one has values on its last days.
     ///
