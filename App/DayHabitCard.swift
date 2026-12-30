@@ -20,7 +20,7 @@ import SwiftUI
 ///
 /// VoiceOver reads the card as one element: the name, the value with its unit and the week.
 /// Its default action is the + of a card still short of its goal.
-struct DayCard: View {
+struct DayHabitCard: View {
     let habit: DayHabit
     let text: DayText
     let onAdd: () -> Void
@@ -235,23 +235,23 @@ struct AllDoneBanner: View {
 }
 
 #Preview("Light") {
-    DayCardPreview()
+    DayHabitCardPreview()
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    DayCardPreview()
+    DayHabitCardPreview()
         .preferredColorScheme(.dark)
 }
 
-private struct DayCardPreview: View {
+private struct DayHabitCardPreview: View {
     var body: some View {
         VStack(spacing: Tokens.Dimension.space8) {
-            DayCard(habit: DayHabit(id: UUID(), emoji: "💧", name: "Water", unit: "ml", value: 750,
+            DayHabitCard(habit: DayHabit(id: UUID(), emoji: "💧", name: "Water", unit: "ml", value: 750,
                                     dailyGoal: 2000, week: HabitProgress(done: 2, target: 5)),
                     text: DayText()) {}
             AllDoneBanner()
-            DayCard(habit: DayHabit(id: UUID(), emoji: "⏰", name: "Wake up on time", unit: "times",
+            DayHabitCard(habit: DayHabit(id: UUID(), emoji: "⏰", name: "Wake up on time", unit: "times",
                                     value: 1, dailyGoal: 1, week: HabitProgress(done: 4, target: 5)),
                     text: DayText()) {}
         }

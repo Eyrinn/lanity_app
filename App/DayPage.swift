@@ -117,7 +117,7 @@ struct DayPage: View {
     }
 
     private func card(_ habit: DayHabit) -> some View {
-        DayCard(habit: habit, text: text) {
+        DayHabitCard(habit: habit, text: text) {
             Task { await addStep(to: habit.id) }
         }
         .transition(.opacity)
