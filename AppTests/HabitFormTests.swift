@@ -26,6 +26,94 @@ private let workdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, 
     #expect(!form.canSave)
 }
 
+@Test func aNewHabitRemindsAtNineInTheMorning() throws {
+    var form = HabitForm(month: december)
+    #expect(form.remindersEnabled)
+    #expect(form.reminders == [time(9, 0)])
+    form.name = "Water"
+    let draft = try form.draft()
+    #expect(draft.remindersEnabled)
+    #expect(draft.reminders == [time(9, 0)])
+}
+
+@Test func addTimeProposesAnHourAfterTheLatestTime() {
+    var form = HabitForm(month: december)
+    form.addReminder()
+    #expect(form.reminders == [time(9, 0), time(10, 0)])
+    form.changeReminder(time(10, 0), to: time(21, 30))
+    form.addReminder()
+    #expect(form.reminders == [time(9, 0), time(21, 30), time(22, 30)])
+}
+
+@Test func lateInTheEveningAddTimeProposesTheNextFreeHourInTheMorning() {
+    var form = HabitForm(month: december)
+    form.changeReminder(time(9, 0), to: time(0, 0))
+    form.addReminder()
+    form.changeReminder(time(1, 0), to: time(23, 30))
+    #expect(form.reminders == [time(0, 0), time(23, 30)])
+    #expect(form.nextReminder == time(1, 0))
+}
+
+@Test func afterTenTimesNoTimeCanBeAdded() {
+    var form = HabitForm(month: december)
+    for _ in 1..<10 {
+        #expect(form.canAddReminder)
+        form.addReminder()
+    }
+    #expect(form.reminders.count == 10)
+    #expect(!form.canAddReminder)
+    #expect(form.nextReminder == nil)
+    form.addReminder()
+    #expect(form.reminders.count == 10)
+    form.removeReminder(time(12, 0))
+    #expect(form.canAddReminder)
+}
+
+@Test func aTimeSetToOneTheHabitHasLeavesThatTimeOnce() throws {
+    var form = HabitForm(month: december)
+    form.changeReminder(time(9, 0), to: time(8, 0))
+    form.addReminder()
+    #expect(form.reminders == [time(8, 0), time(9, 0)])
+    form.changeReminder(time(9, 0), to: time(8, 0))
+    #expect(form.reminders == [time(8, 0)])
+    form.name = "Teeth"
+    #expect(try form.draft().reminders == [time(8, 0)])
+}
+
+@Test func theTimesStayInOrder() {
+    var form = HabitForm(month: december)
+    form.addReminder()
+    form.addReminder()
+    form.changeReminder(time(9, 0), to: time(20, 15))
+    #expect(form.reminders == [time(10, 0), time(11, 0), time(20, 15)])
+}
+
+@Test func theLastTimeStaysWhileTheSwitchIsOn() {
+    var form = HabitForm(month: december)
+    #expect(!form.canRemoveReminder(time(9, 0)))
+    form.removeReminder(time(9, 0))
+    #expect(form.reminders == [time(9, 0)])
+    form.addReminder()
+    #expect(form.canRemoveReminder(time(9, 0)))
+    form.removeReminder(time(9, 0))
+    #expect(form.reminders == [time(10, 0)])
+}
+
+@Test func theSwitchTurnedOffKeepsTheTimesAndMutesTheHabit() throws {
+    var form = HabitForm(month: december)
+    form.name = "Vitamins"
+    form.addReminder()
+    let initial = form
+    form.remindersEnabled = false
+    #expect(form.reminders == [time(9, 0), time(10, 0)])
+    #expect(form.differs(from: initial))
+    let draft = try form.draft()
+    #expect(!draft.remindersEnabled)
+    #expect(draft.reminders == [time(9, 0), time(10, 0)])
+    form.remindersEnabled = true
+    #expect(!form.differs(from: initial))
+}
+
 @Test func saveIsEnabledByANameThatIsNotOnlySpaces() throws {
     var form = HabitForm(month: december)
     form.name = "   "
@@ -192,9 +280,10 @@ private let workdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, 
     #expect(form.isCustomUnit)
     #expect(form.goals == current)
     #expect(form.monthlyGoalValue == 15)
+    #expect(form.remindersEnabled)
+    #expect(form.reminders == reminders)
     #expect(!form.differs(from: HabitForm(editing: snapshot, today: today)))
-    // The editor does not change the reminders, so a save keeps them.
-    let draft = try form.draft(keeping: snapshot)
+    let draft = try form.draft()
     #expect(draft.remindersEnabled)
     #expect(draft.reminders == reminders)
 }
@@ -208,4 +297,18 @@ private let workdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, 
     #expect(!form.differs(from: initial))
     form.setDailyGoal(2)
     #expect(form.differs(from: initial))
+}
+
+@Test func aChangedReminderTimeIsAChange() {
+    let initial = HabitForm(month: december)
+    var form = initial
+    form.changeReminder(time(9, 0), to: time(8, 0))
+    #expect(form.differs(from: initial))
+    form.changeReminder(time(8, 0), to: time(9, 0))
+    #expect(!form.differs(from: initial))
+}
+
+/// The reminder time at `hour`:`minute`.
+private func time(_ hour: Int, _ minute: Int) -> ReminderTime {
+    ReminderTime(hour: hour, minute: minute)!
 }

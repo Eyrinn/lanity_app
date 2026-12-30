@@ -488,7 +488,7 @@ struct HabitEditor: View {
     // MARK: - Actions
 
     private func save() {
-        guard form.canSave, !isSaving, let draft = try? form.draft(keeping: target.snapshot) else { return }
+        guard form.canSave, !isSaving, let draft = try? form.draft() else { return }
         // The day is read at Save, not when the sheet opened, so an editor left open past the
         // start of a new day saves its goals from the new day.
         let moment = clock.now

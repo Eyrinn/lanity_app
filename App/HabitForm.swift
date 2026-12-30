@@ -10,9 +10,10 @@ import Foundation
 ///
 /// Every value stays in its range: the daily goal from 1 to 9999, the step from 1 to the daily
 /// goal, at least one weekday, the weekly quota from 1 to the number of weekdays, and the
-/// monthly goal from 1 to the scheduled days of the editor's month. A change that would take a
-/// value out of its range moves the values that depend on it instead: a lower daily goal
-/// lowers the step, and fewer weekdays lower the weekly quota.
+/// monthly goal from 1 to the scheduled days of the editor's month, and from 0 to 10 reminder
+/// times, each once and in order. A change that would take a value out of its range moves the
+/// values that depend on it instead: a lower daily goal lowers the step, fewer weekdays lower
+/// the weekly quota, and a reminder time set to one the habit already has becomes that time.
 struct HabitForm: Equatable {
     /// The most characters a name has.
     static let nameLimit = 40
@@ -24,6 +25,8 @@ struct HabitForm: Equatable {
     static let defaultEmoji = "🙂"
     /// The unit of a new habit.
     static let defaultUnit = "times"
+    /// The reminder time of a new habit: 09:00.
+    static let defaultReminder = ReminderTime(hour: 9, minute: 0)!
 
     /// The habit's emoji: one emoji character.
     private(set) var emoji = Self.defaultEmoji
@@ -51,22 +54,29 @@ struct HabitForm: Equatable {
     private(set) var weeklyQuota = Weekday.allCases.count
     /// The monthly goal the user set, or nil to use the suggested one.
     private(set) var monthlyGoal: Int?
+    /// Whether the habit reminds the user. Off, the habit keeps its reminder times and is
+    /// muted.
+    var remindersEnabled = true
+    /// The reminder times, earliest first, each once, at most `ReminderTime.maxPerHabit`.
+    private(set) var reminders = [Self.defaultReminder]
     /// The month the monthly goal is shown and bounded for: the month of today.
     let month: Month
 
     /// The values of a new habit: 🙂, the unit times, a daily goal and a step of 1, every day,
-    /// a weekly quota of 7 and the suggested monthly goal.
+    /// a weekly quota of 7, the suggested monthly goal, and reminders on at 09:00.
     init(month: Month) {
         self.month = month
     }
 
-    /// The values of an existing habit: its name, emoji and unit, and the goals in force on
-    /// `today`.
+    /// The values of an existing habit: its name, emoji, unit, reminder switch and reminder
+    /// times, and the goals in force on `today`.
     init(editing snapshot: HabitSnapshot, today: Day) {
         month = today.calendarMonth
         emoji = snapshot.habit.emoji
         name = snapshot.habit.name
         unit = snapshot.habit.unit
+        remindersEnabled = snapshot.habit.remindersEnabled
+        reminders = snapshot.reminders
         unitBeforeCustom = snapshot.habit.unit
         isCustomUnit = !HabitSummary.presetUnits.contains(snapshot.habit.unit)
         customUnit = isCustomUnit ? String(snapshot.habit.unit.prefix(Self.customUnitLimit)) : ""
@@ -205,6 +215,53 @@ struct HabitForm: Equatable {
         monthlyGoal = nil
     }
 
+    // MARK: - Reminders
+
+    /// Whether another reminder time can be added: the habit has fewer than
+    /// `ReminderTime.maxPerHabit`.
+    var canAddReminder: Bool { reminders.count < ReminderTime.maxPerHabit }
+
+    /// The time "Add time" proposes: one hour after the latest time, or else the first full
+    /// hour after it that the habit does not have, going past midnight to the morning. A habit
+    /// with no time gets 09:00. Nil when the habit has `ReminderTime.maxPerHabit` times.
+    var nextReminder: ReminderTime? {
+        guard canAddReminder else { return nil }
+        guard let last = reminders.last else { return Self.defaultReminder }
+        if let hourLater = ReminderTime(minuteOfDay: last.minuteOfDay + 60) {
+            return hourLater
+        }
+        return (1...24)
+            .compactMap { ReminderTime(hour: (last.hour + $0) % 24, minute: 0) }
+            .first { !reminders.contains($0) }
+    }
+
+    /// Adds the time `nextReminder` proposes. Does nothing when the habit has
+    /// `ReminderTime.maxPerHabit` times.
+    mutating func addReminder() {
+        guard let next = nextReminder else { return }
+        reminders = (reminders + [next]).sorted()
+    }
+
+    /// Whether the time `time` can be removed. While the switch is on, the last time stays, so a
+    /// habit that reminds the user always has a time to remind at.
+    func canRemoveReminder(_ time: ReminderTime) -> Bool {
+        reminders.contains(time) && (!remindersEnabled || reminders.count > 1)
+    }
+
+    /// Removes the time `time`, unless it is the last time while the switch is on.
+    mutating func removeReminder(_ time: ReminderTime) {
+        guard canRemoveReminder(time) else { return }
+        reminders.removeAll { $0 == time }
+    }
+
+    /// Changes the time `old` to `new`. A time the habit already has stays once, so the two
+    /// become one. The times stay in order.
+    mutating func changeReminder(_ old: ReminderTime, to new: ReminderTime) {
+        guard let index = reminders.firstIndex(of: old) else { return }
+        reminders[index] = new
+        reminders = Set(reminders).sorted()
+    }
+
     // MARK: - Saving
 
     /// The goals the form holds.
@@ -214,19 +271,18 @@ struct HabitForm: Equatable {
                         weeklyQuota: weeklyQuota, monthlyGoal: monthlyGoal)
     }
 
-    /// The draft to save: the trimmed name, the emoji, the unit and the goals. The reminder
-    /// switch and times come from `keeping`, the habit as it was, because the editor does not
-    /// change them; a new habit has none.
-    func draft(keeping snapshot: HabitSnapshot? = nil) throws -> HabitDraft {
+    /// The draft to save: the trimmed name, the emoji, the unit, the goals, the reminder switch
+    /// and the reminder times.
+    func draft() throws -> HabitDraft {
         try HabitDraft(name: trimmedName, emoji: emoji, unit: unit, goals: goals,
-                       remindersEnabled: snapshot?.habit.remindersEnabled ?? false,
-                       reminders: snapshot?.reminders ?? [])
+                       remindersEnabled: remindersEnabled, reminders: reminders)
     }
 
     /// Whether saving this form would save other values than `other`: another trimmed name,
-    /// emoji, unit or goals.
+    /// emoji, unit, goals, reminder switch or reminder times.
     func differs(from other: HabitForm) -> Bool {
         trimmedName != other.trimmedName || emoji != other.emoji || unit != other.unit
-            || goals != other.goals
+            || goals != other.goals || remindersEnabled != other.remindersEnabled
+            || reminders != other.reminders
     }
 }
