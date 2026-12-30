@@ -68,7 +68,9 @@ struct HabitsPage: View {
         }
     }
 
-    /// The current day, which a habit's changed goals take effect on.
+    /// The day the habit editor opens on: the editor starts from the goals in force on it and
+    /// shows the monthly goal for its month. Save does not use it: it reads the day from the
+    /// clock at the moment of the save, so changed goals take effect on the day of the save.
     private var today: Day {
         calendarSettings.day(of: clock.now, in: .current)
     }
