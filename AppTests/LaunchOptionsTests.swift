@@ -61,6 +61,23 @@ private let app = "/Applications/Lanity.app/Lanity"
     #expect(LaunchOptions(arguments: [app, "-sheet", "about"], configuration: .debug).editorLaunch == nil)
 }
 
+@Test func theSheetThatMarksAPastDayOpensOverAHistory() {
+    let sheet = LaunchOptions(arguments: [app, "-sheet", "markPastDay"], configuration: .debug)
+    #expect(sheet.pastDayLaunch == PastDayLaunch(day: nil, isCalendarOpen: false))
+    #expect(sheet.historyLaunch == 0)
+    #expect(sheet.sheet?.isSettings == false)
+    #expect(sheet.editorLaunch == nil)
+    let picker = LaunchOptions(arguments: [app, "-sheet", "markPastDayPicker", "-history", "2",
+                                           "-pastDay", "2026-12-22"], configuration: .debug)
+    #expect(picker.pastDayLaunch == PastDayLaunch(day: Day(year: 2026, month: 12, day: 22), isCalendarOpen: true))
+    #expect(picker.historyLaunch == 2)
+    // A day without the sheet, a day it cannot read, and a Release build open nothing.
+    let alone = LaunchOptions(arguments: [app, "-pastDay", "2026-12-22"], configuration: .debug)
+    #expect(alone.pastDayLaunch == nil && alone.historyLaunch == nil)
+    #expect(LaunchOptions(arguments: [app, "-pastDay", "Tuesday"], configuration: .debug).pastDay == nil)
+    #expect(LaunchOptions(arguments: [app, "-sheet", "markPastDay"], configuration: .release) == .standard)
+}
+
 @Test func anEditorSheetWithABadIndexIsIgnored() {
     for argument in ["editHabit", "editHabit:", "editHabit:-1", "editHabit:x", "renameHabit:1", "editHabit:1:2"] {
         #expect(LaunchOptions(arguments: [app, "-sheet", argument], configuration: .debug).sheet == nil,

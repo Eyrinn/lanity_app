@@ -5,8 +5,9 @@
 import XCTest
 
 /// Opens a habit's history from Habits with the synthetic demo habits, goes back, opens the
-/// editor from it, and restores an archived habit from its history. A screenshot of each
-/// history is kept with the test result.
+/// editor from it, restores an archived habit from its history, and marks a past day. A
+/// screenshot of each history and of the sheet that marks a past day is kept with the test
+/// result.
 final class HabitHistoryTests: XCTestCase {
     @MainActor
     func testATapOnAHabitOpensItsHistoryAndBackReturnsToHabits() throws {
@@ -86,16 +87,86 @@ final class HabitHistoryTests: XCTestCase {
                       "Guitar practice is not on the Active tab.")
     }
 
-    /// Opens the app on Habits with the demo habits in English, with a 24-hour clock, on
-    /// `tab`, on the day `now`, with the history of the habit at `history` open when it is given.
     @MainActor
-    private func launch(tab: String, now: String, history: Int? = nil) -> XCUIApplication {
+    func testMarkingAPastDayAddsABackfilledEntryToIt() throws {
+        // At noon on Thursday, December 24. Nothing is recorded on Monday, December 21.
+        let app = launch(tab: "active", now: "2026-12-24", history: 0)
+        let mark = app.buttons["Mark a past day"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 10), "The history has no Mark a past day button.")
+        XCTAssertTrue(app.staticTexts["Nothing recorded"].exists, "Monday has entries before it is marked.")
+        mark.tap()
+
+        let day = app.buttons["Day, Mon, Dec 21"]
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "The sheet does not open on Monday, December 21.")
+        XCTAssertTrue(element(labelled: "Counts toward the goal that was in force on Mon, Dec 21 (2 times).", in: app).exists,
+                      "The note does not name the day and its goal.")
+        keepScreenshot(of: app, named: "mark-past-day-default")
+
+        app.buttons["Save"].tap()
+        XCTAssertTrue(element(labelled: "+2 times, Backfilled, Entered Thu, Dec 24 at 12:00", in: app)
+            .waitForExistence(timeout: 5), "Monday has no backfilled entry with the moment it was entered.")
+        XCTAssertFalse(app.staticTexts["Nothing recorded"].exists, "Monday still reads Nothing recorded.")
+        XCTAssertFalse(app.buttons["Save"].exists, "Save does not close the sheet.")
+        keepScreenshot(of: app, named: "history-marked")
+    }
+
+    @MainActor
+    func testADayAlreadyDoneCannotBeSaved() throws {
+        let app = launch(tab: "active", now: "2026-12-24", history: 0)
+        let mark = app.buttons["Mark a past day"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 10), "The history has no Mark a past day button.")
+        mark.tap()
+        let day = app.buttons["Day, Mon, Dec 21"]
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "The sheet does not open on Monday, December 21.")
+        XCTAssertTrue(app.buttons["Save"].isEnabled, "Save is disabled for a day that is not done.")
+
+        day.tap()
+        let tuesday = app.buttons["Tuesday, December 22, 2026"]
+        XCTAssertTrue(tuesday.waitForExistence(timeout: 5), "The Day row does not open the calendar.")
+        XCTAssertFalse(app.buttons["Thursday, December 24, 2026"].isEnabled, "The calendar offers today.")
+        keepScreenshot(of: app, named: "mark-past-day-picker")
+        tuesday.tap()
+
+        XCTAssertTrue(app.staticTexts["Already done: Tue, Dec 22 has 2 of 2 times. Pick another day to add a step."]
+            .waitForExistence(timeout: 5), "The note does not say that the day is already done.")
+        XCTAssertFalse(app.buttons["Save"].isEnabled, "Save is enabled for a day already done.")
+        XCTAssertTrue(tuesday.waitForNonExistence(timeout: 5), "A chosen day does not close the calendar.")
+
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.staticTexts["Nothing recorded"].waitForExistence(timeout: 5), "Cancel wrote an entry.")
+    }
+
+    @MainActor
+    func testTheCalendarOfAWeekdayHabitOffersNoWeekend() throws {
+        // Wake up on time is scheduled from Monday to Friday, from December 10.
+        let app = launch(tab: "active", now: "2026-12-24", history: 2, sheet: "markPastDayPicker")
+
+        let friday = app.buttons["Friday, December 18, 2026"]
+        XCTAssertTrue(friday.waitForExistence(timeout: 10), "The calendar is not open.")
+        XCTAssertTrue(friday.isEnabled, "The calendar does not offer a past Friday.")
+        XCTAssertFalse(app.buttons["Saturday, December 19, 2026"].isEnabled, "The calendar offers a Saturday.")
+        XCTAssertFalse(app.buttons["Sunday, December 20, 2026"].isEnabled, "The calendar offers a Sunday.")
+        XCTAssertFalse(app.buttons["Wednesday, December 9, 2026"].isEnabled,
+                       "The calendar offers a day before the habit's first day.")
+        XCTAssertFalse(app.buttons["Previous month"].isEnabled, "The calendar goes before the first day's month.")
+        XCTAssertFalse(app.buttons["Next month"].isEnabled, "The calendar goes past yesterday's month.")
+        keepScreenshot(of: app, named: "mark-past-day-grey-days")
+    }
+
+    /// Opens the app on Habits with the demo habits in English, with a 24-hour clock, on
+    /// `tab`, on the day `now`, with the history of the habit at `history` open when it is given,
+    /// and with `sheet` open when it is given.
+    @MainActor
+    private func launch(tab: String, now: String, history: Int? = nil, sheet: String? = nil) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-startPage", "habits", "-seed", "demo", "-habitsTab", tab, "-now", now,
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US@hours=h23"]
         if let history {
             app.launchArguments += ["-history", String(history)]
+        }
+        if let sheet {
+            app.launchArguments += ["-sheet", sheet]
         }
         app.launch()
         return app

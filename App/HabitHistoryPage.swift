@@ -13,8 +13,9 @@ struct HabitHistoryRoute: Hashable, Sendable {
 
 /// A habit's history: a back button, the habit's name and Edit, which opens the habit editor;
 /// this week's done days against the weekly quota and this month's done days against the
-/// monthly goal, each with a bar; "Mark a past day"; and the habit's days from today back to its
-/// first day, newest first, each with its entries.
+/// monthly goal, each with a bar; "Mark a past day", which opens the sheet that records an amount
+/// for a past day; and the habit's days from today back to its first day, newest first, each
+/// with its entries.
 ///
 /// The cards count today's week and month against the goals in force today. Each day shows its
 /// value against the daily goal in force that day. The days are built as they scroll into
@@ -31,6 +32,10 @@ struct HabitHistoryPage: View {
     private let sides: CGFloat
     private let bottom: CGFloat
     @State private var editor: HabitEditorTarget?
+    /// The sheet that marks a past day, while it is open.
+    @State private var pastDay: PastDaySheet?
+    /// The sheet a Debug launch asked for, until it opens.
+    @Binding private var pastDayLaunch: PastDayLaunch?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.clock) private var clock
@@ -43,11 +48,15 @@ struct HabitHistoryPage: View {
     ///   - model: The habits the page reads the habit from, and restores it through.
     ///   - sides: The space between the edges of the screen and the content.
     ///   - bottom: The space the end of the list keeps above the bottom edge of the screen.
-    init(_ id: Habit.ID, model: HabitsModel, sides: CGFloat, bottom: CGFloat) {
+    ///   - pastDayLaunch: The sheet that marks a past day, to open over the page, from a Debug
+    ///     launch argument. The page sets it to nil once it has read it.
+    init(_ id: Habit.ID, model: HabitsModel, sides: CGFloat, bottom: CGFloat,
+         pastDayLaunch: Binding<PastDayLaunch?> = .constant(nil)) {
         self.id = id
         self.model = model
         self.sides = sides
         self.bottom = bottom
+        _pastDayLaunch = pastDayLaunch
     }
 
     var body: some View {
@@ -67,6 +76,17 @@ struct HabitHistoryPage: View {
         }
         .sheet(item: $editor) { target in
             HabitEditor(target, model: model, today: today, sides: sides)
+        }
+        .sheet(item: $pastDay) { sheet in
+            MarkPastDaySheet(sheet.form, for: sheet.habit, today: sheet.today, model: model,
+                             isCalendarOpen: sheet.isCalendarOpen)
+        }
+        .task {
+            guard pastDayLaunch != nil else { return }
+            // A sheet asked for while the page still slides in is not shown, so it waits until
+            // the page is in place.
+            try? await Task.sleep(for: .milliseconds(600))
+            openPastDayLaunch()
         }
     }
 
@@ -115,7 +135,7 @@ struct HabitHistoryPage: View {
                 } else {
                     VStack(spacing: Tokens.Dimension.space16) {
                         stats(for: snapshot.history)
-                        markPastDay
+                        markPastDay(for: snapshot)
                     }
                     .padding(.bottom, Tokens.Dimension.space4)
                 }
@@ -149,10 +169,13 @@ struct HabitHistoryPage: View {
         }
     }
 
-    /// The button that opens the sheet to record a past day.
-    private var markPastDay: some View {
-        Button {
-            // The sheet that records a past day is to open here.
+    /// The button that opens the sheet to record a past day. It is disabled while the habit has
+    /// no past day to record, as on the day it is created.
+    private func markPastDay(for snapshot: HabitSnapshot) -> some View {
+        let hasDay = PastDayForm.hasDay(in: snapshot.history, today: today)
+        return Button {
+            guard let form = PastDayForm(history: snapshot.history, today: today) else { return }
+            pastDay = PastDaySheet(habit: snapshot.habit, form: form, today: today)
         } label: {
             Label {
                 Text("Mark a past day", comment: "The button in a habit's history that records a value for a past day.")
@@ -163,10 +186,35 @@ struct HabitHistoryPage: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 16, height: 16)
-                    .foregroundStyle(Tokens.Theme.iconAccent)
+                    .foregroundStyle(hasDay ? Tokens.Theme.iconAccent : Tokens.Theme.disabledText)
             }
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.tinted)
+        .disabled(!hasDay)
     }
+
+    /// Opens the sheet a Debug launch asked for, on the day it names.
+    private func openPastDayLaunch() {
+        guard let launch = pastDayLaunch else { return }
+        pastDayLaunch = nil
+        guard let snapshot, !snapshot.habit.isArchived,
+              var form = PastDayForm(history: snapshot.history, today: today) else { return }
+        if let day = launch.day {
+            form.choose(day)
+        }
+        pastDay = PastDaySheet(habit: snapshot.habit, form: form, today: today,
+                               isCalendarOpen: launch.isCalendarOpen)
+    }
+}
+
+/// The sheet that marks a past day, open over the page: the habit, and what the sheet opens
+/// with.
+private struct PastDaySheet: Identifiable {
+    let habit: Habit
+    let form: PastDayForm
+    let today: Day
+    var isCalendarOpen = false
+
+    var id: Habit.ID { habit.id }
 }

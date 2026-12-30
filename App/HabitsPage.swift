@@ -34,6 +34,8 @@ struct HabitsPage: View {
     @State private var pendingEditor: HabitEditorLaunch.Request?
     /// The history a Debug launch asked for, until the habits it names are loaded.
     @State private var pendingHistory: Int?
+    /// The sheet that marks a past day a Debug launch asked for, until the history opens it.
+    @State private var pendingPastDay: PastDayLaunch?
     /// The histories pushed over the page when the caller does not follow them.
     @State private var ownPath: [HabitHistoryRoute] = []
     private let path: Binding<[HabitHistoryRoute]>?
@@ -57,9 +59,12 @@ struct HabitsPage: View {
     ///   - historyLaunch: The habit whose history to open once the habits are loaded, from a
     ///     Debug launch argument: its index, counted from 0 in the order of the tab the page
     ///     opens on.
+    ///   - pastDayLaunch: The sheet that marks a past day, to open over that history, from a
+    ///     Debug launch argument.
     init(store: (any HabitStoring)?, tab: HabitsTab = .active, sides: CGFloat = Tokens.Dimension.space24,
          bottom: CGFloat = 0, path: Binding<[HabitHistoryRoute]>? = nil,
-         editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil) {
+         editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil,
+         pastDayLaunch: PastDayLaunch? = nil) {
         _model = State(initialValue: HabitsModel(store: store))
         _tab = State(initialValue: tab)
         self.sides = sides
@@ -67,6 +72,7 @@ struct HabitsPage: View {
         self.path = path
         _pendingEditor = State(initialValue: editorLaunch)
         _pendingHistory = State(initialValue: historyLaunch)
+        _pendingPastDay = State(initialValue: pastDayLaunch)
     }
 
     var body: some View {
@@ -87,7 +93,8 @@ struct HabitsPage: View {
             .containerBackground(Tokens.Theme.bgCanvas, for: .navigation)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HabitHistoryRoute.self) { route in
-                HabitHistoryPage(route.id, model: model, sides: sides, bottom: bottom)
+                HabitHistoryPage(route.id, model: model, sides: sides, bottom: bottom,
+                                 pastDayLaunch: $pendingPastDay)
             }
         }
         .task { await model.follow() }
