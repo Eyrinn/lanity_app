@@ -114,6 +114,24 @@ private let workdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, 
     #expect(!form.differs(from: initial))
 }
 
+@Test func theSwitchTurnedOnForAHabitWithNoTimesGivesItNineInTheMorning() throws {
+    let habit = Habit(id: UUID(), name: "Stretch", emoji: "🧘", unit: "times", position: 0,
+                      createdAt: Date(timeIntervalSince1970: 0), remindersEnabled: false)
+    let history = HabitHistory(rules: [HabitRule(effectiveDay: today.adding(days: -10),
+                                                 goals: try HabitGoals(dailyGoal: 1))],
+                               entries: [])
+    let snapshot = HabitSnapshot(habit: habit, history: history, reminders: [])
+    var form = HabitForm(editing: snapshot, today: today)
+    #expect(form.reminders.isEmpty)
+
+    form.remindersEnabled = true
+
+    #expect(form.reminders == [time(9, 0)])
+    let draft = try form.draft()
+    #expect(draft.remindersEnabled)
+    #expect(draft.reminders == [time(9, 0)])
+}
+
 @Test func saveIsEnabledByANameThatIsNotOnlySpaces() throws {
     var form = HabitForm(month: december)
     form.name = "   "

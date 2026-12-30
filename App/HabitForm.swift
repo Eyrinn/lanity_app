@@ -55,8 +55,14 @@ struct HabitForm: Equatable {
     /// The monthly goal the user set, or nil to use the suggested one.
     private(set) var monthlyGoal: Int?
     /// Whether the habit reminds the user. Off, the habit keeps its reminder times and is
-    /// muted.
-    var remindersEnabled = true
+    /// muted. Turned on for a habit with no reminder time, it gives the habit one, 09:00.
+    var remindersEnabled = true {
+        didSet {
+            if remindersEnabled && !oldValue && reminders.isEmpty {
+                reminders = [Self.defaultReminder]
+            }
+        }
+    }
     /// The reminder times, earliest first, each once, at most `ReminderTime.maxPerHabit`.
     private(set) var reminders = [Self.defaultReminder]
     /// The month the monthly goal is shown and bounded for: the month of today.
