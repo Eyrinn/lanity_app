@@ -168,9 +168,20 @@ func rule(_ day: Day, _ goals: HabitGoals) -> HabitRule {
         #expect(throws: HabitWriteError.outsideGoal(value: 5, dailyGoal: 3)) {
             try full.stepDelta(on: today)
         }
+    }
+
+    @Test func aStepPastTheGoalAddsOnlyWhatRemains() throws {
         let almost = try history([entry(today, 2)])
-        #expect(throws: HabitWriteError.outsideGoal(value: 4, dailyGoal: 3)) {
-            try almost.stepDelta(on: today)
+        #expect(try almost.stepDelta(on: today) == 1)
+    }
+
+    @Test func aStepAboveALoweredGoalIsRefused() throws {
+        let lowered = HabitHistory(
+            rules: [rule(monday, try HabitGoals(dailyGoal: 5, step: 2, weekdays: weekdaysOnly)),
+                    rule(today, try HabitGoals(dailyGoal: 3, step: 2, weekdays: weekdaysOnly))],
+            entries: [entry(today, 4)])
+        #expect(throws: HabitWriteError.outsideGoal(value: 6, dailyGoal: 3)) {
+            try lowered.stepDelta(on: today)
         }
     }
 
