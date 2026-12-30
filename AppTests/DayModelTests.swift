@@ -135,6 +135,36 @@ private func model(of store: any HabitStoring) async throws -> DayModel {
     #expect(!content.isAllDone)
 }
 
+/// Two taps handled before the store reports the first step: the model still shows the value
+/// from before both, and the second tap still says that it reached the goal.
+@MainActor
+@Test func aTapBeforeTheStoreReportsTheLastStepStillSaysItReachedTheGoal() async throws {
+    let store = try LocalDatabase.inMemory()
+    let teeth = try await store.createHabit(draft("Teeth", goal: 2), on: thursday, at: moment)
+    let model = try await model(of: store)
+
+    #expect(await model.addStep(to: teeth, on: thursday, at: moment) == .added)
+    #expect(await model.addStep(to: teeth, on: thursday, at: moment) == .reachedGoal)
+    #expect(try await store.habits().first?.history.value(on: thursday) == 2)
+    #expect(await model.addStep(to: teeth, on: thursday, at: moment) == .refused)
+}
+
+/// Two taps delivered back to back, while the first step is still being written: the steps
+/// are recorded one after the other, and only the second says that it reached the goal.
+@MainActor
+@Test func backToBackTapsReachTheGoalOnce() async throws {
+    let store = try LocalDatabase.inMemory()
+    let teeth = try await store.createHabit(draft("Teeth", goal: 2), on: thursday, at: moment)
+    let model = try await model(of: store)
+
+    async let first = model.addStep(to: teeth, on: thursday, at: moment)
+    async let second = model.addStep(to: teeth, on: thursday, at: moment)
+    let results = await [first, second]
+    #expect(results.filter { $0 == .added }.count == 1)
+    #expect(results.filter { $0 == .reachedGoal }.count == 1)
+    #expect(try await store.habits().first?.history.value(on: thursday) == 2)
+}
+
 @MainActor
 @Test func theLastHabitOfTheDayMakesItAllDone() async throws {
     let store = try LocalDatabase.inMemory()

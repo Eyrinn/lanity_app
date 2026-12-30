@@ -80,8 +80,8 @@ enum StepResult: Equatable, Sendable {
     case added
     /// The step was recorded, and the day's value reached the daily goal.
     case reachedGoal
-    /// Nothing was recorded: there is no store, the habit is not on the page, or the store
-    /// refused the step.
+    /// Nothing was recorded: there is no store, the store could not read the habits or does
+    /// not hold the habit, or the store refused the step.
     case refused
 }
 
@@ -138,9 +138,35 @@ final class DayModel {
     /// Records one step of the habit `id` on `day` at `moment`. The store adds the step in
     /// force that day, or only what remains to the daily goal when that is less.
     ///
+    /// Steps are recorded one at a time, in the order of the calls. Each step starts from the
+    /// habit as the store holds it when the step starts, not from the store's last report. So
+    /// a tap made before the store reports the step before it still says whether it reached
+    /// the goal.
+    ///
     /// - Returns: Whether the step was recorded, and whether it reached the daily goal.
     func addStep(to id: Habit.ID, on day: Day, at moment: Date) async -> StepResult {
-        guard let store, let snapshot = habits.first(where: { $0.id == id }),
+        let previous = lastStep
+        let step = Task {
+            _ = await previous?.value
+            return await recordStep(to: id, on: day, at: moment)
+        }
+        lastStep = step
+        return await step.value
+    }
+
+    /// The step that started last. The next step waits for it.
+    @ObservationIgnored private var lastStep: Task<StepResult, Never>?
+
+    private func recordStep(to id: Habit.ID, on day: Day, at moment: Date) async -> StepResult {
+        guard let store else { return .refused }
+        let current: [HabitSnapshot]
+        do {
+            current = try await store.habits()
+        } catch {
+            Self.logger.error("The habits could not be read: \(String(describing: error), privacy: .public)")
+            return .refused
+        }
+        guard let snapshot = current.first(where: { $0.id == id }),
               let goal = snapshot.history.rule(on: day)?.goals.dailyGoal,
               let delta = try? snapshot.history.stepDelta(on: day)
         else { return .refused }
