@@ -74,8 +74,9 @@ struct DayPage: View {
             if content.scheduledCount > 0 {
                 Text(verbatim: text.summary(done: content.done.count, of: content.scheduledCount))
                     .subtitleStyle()
+                // With the gap of the stack, the bar sits 12 points below the summary.
                 ProgressBar(value: content.doneFraction)
-                    .padding(.top, Tokens.Dimension.space4)
+                    .padding(.top, Tokens.Dimension.space8)
             } else if model.isLoaded {
                 Text(content.hasActiveHabits ? "Nothing scheduled today" : "No habits yet")
                     .subtitleStyle()
@@ -86,7 +87,7 @@ struct DayPage: View {
 
     private func title(_ today: Day) -> some View {
         Text(verbatim: text.title(of: today))
-            .typography(Tokens.Typography.displayTitle)
+            .dayTypography(Tokens.Typography.displayTitle)
             .foregroundStyle(Tokens.Theme.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
@@ -214,7 +215,7 @@ struct DayPage: View {
 private extension View {
     /// The line under the date.
     func subtitleStyle() -> some View {
-        typography(Tokens.Typography.iOSSubheadline)
+        dayTypography(Tokens.Typography.iOSSubheadline)
             .foregroundStyle(Tokens.Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }

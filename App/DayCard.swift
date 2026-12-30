@@ -63,9 +63,9 @@ struct DayCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: Tokens.Dimension.space4) {
                     amount
-                        .typography(Tokens.Typography.iOSHeadline)
+                        .dayTypography(Tokens.Typography.iOSHeadline)
                     unit
-                        .typography(Tokens.Typography.iOSFootnote)
+                        .dayTypography(Tokens.Typography.iOSFootnote)
                 }
                 .multilineTextAlignment(.trailing)
                 .fixedSize()
@@ -75,7 +75,7 @@ struct DayCard: View {
                 ProgressBar(value: habit.fraction)
             }
         }
-        .padding(Tokens.Dimension.space12)
+        .padding(Tokens.Dimension.space12 + borderInset)
     }
 
     private var accessibilityLayout: some View {
@@ -97,14 +97,14 @@ struct DayCard: View {
                     unit
                 }
             }
-            .typography(Tokens.Typography.iOSBody)
+            .dayTypography(Tokens.Typography.iOSBody)
             week
                 .fixedSize(horizontal: false, vertical: true)
             if !habit.isDone {
                 ProgressBar(value: habit.fraction)
             }
         }
-        .padding(Tokens.Dimension.space16)
+        .padding(Tokens.Dimension.space16 + borderInset)
     }
 
     // MARK: - Parts
@@ -117,13 +117,13 @@ struct DayCard: View {
 
     private var name: some View {
         Text(habit.name)
-            .typography(Tokens.Typography.iOSHeadline)
+            .dayTypography(Tokens.Typography.iOSHeadline)
             .foregroundStyle(Tokens.Theme.textPrimary)
     }
 
     private var week: some View {
         Text(verbatim: text.week(habit.week))
-            .typography(Tokens.Typography.iOSFootnote)
+            .dayTypography(Tokens.Typography.iOSFootnote)
             .foregroundStyle(Tokens.Theme.textSecondary)
     }
 
@@ -143,10 +143,19 @@ struct DayCard: View {
 
     @ViewBuilder private var background: some View {
         if habit.isDone {
-            Self.shape.strokeBorder(Tokens.Theme.borderSubtle, lineWidth: 1)
+            Self.shape.strokeBorder(Tokens.Theme.borderSubtle, lineWidth: Self.borderWidth)
         } else {
             Self.shape.fill(Tokens.Theme.bgElevated)
         }
+    }
+
+    /// The width of the outline of a done card.
+    private static let borderWidth: CGFloat = 1
+
+    /// The outline of a done card lies inside the card and takes up room of its own, so the
+    /// content of a done card sits that much farther in, and the card is that much taller.
+    private var borderInset: CGFloat {
+        habit.isDone ? Self.borderWidth : 0
     }
 
     private var accessibilityValue: String {
@@ -209,10 +218,10 @@ struct AllDoneBanner: View {
                 .dynamicTypeSize(.large)
             VStack(alignment: .leading, spacing: Tokens.Dimension.space4) {
                 Text("All done for today")
-                    .typography(Tokens.Typography.iOSHeadline)
+                    .dayTypography(Tokens.Typography.iOSHeadline)
                     .foregroundStyle(Tokens.Theme.textPrimary)
                 Text("Everything planned for today is complete. See you tomorrow.")
-                    .typography(Tokens.Typography.iOSFootnote)
+                    .dayTypography(Tokens.Typography.iOSFootnote)
                     .foregroundStyle(Tokens.Theme.textSecondary)
             }
             .fixedSize(horizontal: false, vertical: true)
