@@ -22,6 +22,7 @@ enum HabitEditorTarget: Identifiable {
 /// The parts of the habit editor that a Debug launch can scroll to.
 enum HabitEditorSection: String, Sendable {
     case schedule
+    case notifications
     case manage
 }
 
@@ -34,7 +35,9 @@ enum HabitEditorSection: String, Sendable {
 ///
 /// Save writes the habit and closes the sheet; it is disabled while the trimmed name is
 /// empty. A new habit goes after the other active habits. For an existing habit, goals that
-/// changed take effect from today, and past days keep the goals they had. Close discards every
+/// changed take effect from today, and past days keep the goals they had. When the saved habit
+/// has its reminders on and the user has not answered whether the app may send notifications,
+/// the system asks after the save, and the sheet closes after the answer. Close discards every
 /// change. A swipe down closes the sheet the same way when nothing changed, and asks whether to
 /// discard the changes when something did.
 ///
@@ -71,6 +74,7 @@ struct HabitEditor: View {
     @Environment(\.clock) private var clock
     @Environment(\.locale) private var locale
     @Environment(\.calendarSettings) private var calendarSettings
+    @Environment(\.notificationPermission) private var notificationPermission
 
     /// - Parameters:
     ///   - target: The habit to edit, or `.new` for a new one.
@@ -496,6 +500,11 @@ struct HabitEditor: View {
         Task {
             let saved = await model.saveFromEditor(draft, for: target, at: moment,
                                                    settings: calendarSettings, in: .current)
+            if saved {
+                // The system asks over the editor. A system alert makes the app inactive, and
+                // the app rebuilds the reminders when it is active again after the answer.
+                await notificationPermission.askIfNeeded(after: draft)
+            }
             isSaving = false
             if saved {
                 dismiss()

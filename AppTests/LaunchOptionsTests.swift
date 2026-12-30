@@ -61,6 +61,19 @@ private let app = "/Applications/Lanity.app/Lanity"
     #expect(LaunchOptions(arguments: [app, "-sheet", "about"], configuration: .debug).editorLaunch == nil)
 }
 
+@Test func aDebugBuildReadsTheAnswerAboutNotifications() {
+    for answer in [NotificationAnswer.allowed, .denied] {
+        let options = LaunchOptions(arguments: [app, "-notifications", answer.rawValue], configuration: .debug)
+        #expect(options.notifications == answer)
+    }
+    // The app asks when the user has not answered, so a fixed "not asked" would only stop it
+    // from asking.
+    #expect(LaunchOptions(arguments: [app, "-notifications", "notAsked"], configuration: .debug) == .standard)
+    let scrolled = LaunchOptions(arguments: [app, "-sheet", "editHabit:0", "-editorScroll", "notifications"],
+                                 configuration: .debug)
+    #expect(scrolled.editorLaunch?.scrollTo == .notifications)
+}
+
 @Test func anEditorSheetWithABadIndexIsIgnored() {
     for argument in ["editHabit", "editHabit:", "editHabit:-1", "editHabit:x", "renameHabit:1", "editHabit:1:2"] {
         #expect(LaunchOptions(arguments: [app, "-sheet", argument], configuration: .debug).sheet == nil,
@@ -81,7 +94,7 @@ private let app = "/Applications/Lanity.app/Lanity"
 @Test func anArgumentWithAnUnknownValueIsIgnored() {
     let options = LaunchOptions(
         arguments: [app, "-startPage", "settings", "-now", "yesterday", "-seed", "full", "-sheet", "help",
-                    "-habitsTab", "deleted", "-editorScroll", "notes"],
+                    "-habitsTab", "deleted", "-editorScroll", "notes", "-notifications", "maybe"],
         configuration: .debug
     )
     #expect(options == .standard)
@@ -94,7 +107,8 @@ private let app = "/Applications/Lanity.app/Lanity"
 @Test func aReleaseBuildIgnoresTheLaunchArguments() {
     let options = LaunchOptions(
         arguments: [app, "-startPage", "habits", "-now", "2026-12-23T09:41:00Z",
-                    "-seed", "demo", "-sheet", "editHabit:0", "-editorScroll", "manage", "-habitsTab", "archived"],
+                    "-seed", "demo", "-sheet", "editHabit:0", "-editorScroll", "manage", "-habitsTab", "archived",
+                    "-notifications", "denied"],
         configuration: .release
     )
     #expect(options == .standard)

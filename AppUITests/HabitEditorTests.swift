@@ -166,13 +166,16 @@ final class HabitEditorTests: XCTestCase {
     }
 
     /// Opens the app on Habits with the demo habits in English, with the editor sheet
-    /// `sheet` open when it is given, scrolled to `scrollTo`.
+    /// `sheet` open when it is given, scrolled to `scrollTo`. The app reads `notifications` as
+    /// the user's answer about notifications, so no system question covers the app.
     @MainActor
-    private func launch(sheet: String? = nil, scrollTo: String? = nil) -> XCUIApplication {
+    private func launch(sheet: String? = nil, scrollTo: String? = nil,
+                        notifications: String = "allowed") -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-startPage", "habits", "-seed", "demo", "-now", "2026-12-23",
-                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-notifications", notifications]
         if let sheet {
             app.launchArguments += ["-sheet", sheet]
         }

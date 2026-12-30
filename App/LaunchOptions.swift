@@ -37,11 +37,13 @@ enum BuildConfiguration: Sendable {
 /// - `-sheet editHabit:<index>`: the habit editor for the active habit at `<index>`, counted
 ///   from 0 in the order of the Active tab. `deleteHabit:<index>` also opens the delete
 ///   confirmation over it.
-/// - `-editorScroll schedule|manage`: the part of the habit editor scrolled to the top when it
-///   opens.
+/// - `-editorScroll schedule|notifications|manage`: the part of the habit editor scrolled to the
+///   top when it opens.
 /// - `-habitsTab active|archived`: the tab the Habits page opens on.
 /// - `-history <index>`: the history of the habit at `<index>`, counted from 0 in the order of
 ///   the tab the Habits page opens on, open over Habits at launch.
+/// - `-notifications allowed|denied`: the user's answer about notifications, in place of the
+///   one in the system settings. The app then never asks for one.
 ///
 /// An argument with a value it does not know is ignored.
 struct LaunchOptions: Equatable, Sendable {
@@ -116,9 +118,12 @@ struct LaunchOptions: Equatable, Sendable {
     var habitsTab: HabitsTab = .active
     /// The habit whose history is open at launch, counted from 0 in the order of `habitsTab`.
     var history: Int?
+    /// The user's answer about notifications that the app reads in place of the system's, or
+    /// nil to read the system's.
+    var notifications: NotificationAnswer?
 
-    /// The standard start: Day, the device's clock and database, no sheet, and the Active tab
-    /// on Habits.
+    /// The standard start: Day, the device's clock and database, no sheet, the Active tab on
+    /// Habits, and the answer about notifications in the system settings.
     static let standard = LaunchOptions()
 
     init() {}
@@ -133,6 +138,8 @@ struct LaunchOptions: Equatable, Sendable {
         editorScroll = values["-editorScroll"].flatMap(HabitEditorSection.init(rawValue:))
         habitsTab = values["-habitsTab"].flatMap(HabitsTab.init(rawValue:)) ?? .active
         history = values["-history"].flatMap(Int.init).flatMap { $0 >= 0 ? $0 : nil }
+        notifications = values["-notifications"].flatMap(NotificationAnswer.init(rawValue:))
+            .flatMap { $0 == .notAsked ? nil : $0 }
     }
 
     /// The habit editor a Debug launch opens over Habits, with the part it scrolls to.
