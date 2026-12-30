@@ -224,9 +224,18 @@ struct NotificationsSection: View {
             .padding(.leading, inset)
     }
 
-    /// `time` in the device's clock, such as "08:00" or "8:00 AM".
+    /// `time` in the device's clock: two-digit hours on a 24-hour clock, such as "08:00", and
+    /// the locale's short time on a 12-hour clock, such as "8:00 AM".
     private func text(of time: ReminderTime) -> String {
-        time.date(in: .current).formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
+        guard Self.usesTwelveHourClock(locale) else {
+            return String(format: "%02d:%02d", time.hour, time.minute)
+        }
+        return time.date(in: .current).formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
+    }
+
+    /// Whether `locale` shows the hour of a time on a 12-hour clock, with AM and PM.
+    static func usesTwelveHourClock(_ locale: Locale) -> Bool {
+        DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: locale)?.contains("a") ?? false
     }
 }
 
