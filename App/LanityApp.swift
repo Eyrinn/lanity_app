@@ -112,15 +112,15 @@ struct LanityApp: App {
         }
     }
 
-    /// Fills the database in memory with the synthetic habits when a Debug launch asked for
-    /// `-seed demo` or one of its variants. Does nothing otherwise.
+    /// Fills the database in memory with the synthetic habits when a Debug launch asked for a
+    /// seed other than `-seed empty`. Does nothing otherwise.
     private func seedDemoHabits() async {
         #if DEBUG
-        guard let seed = launch.seed, seed != .empty, let store else { return }
+        guard let seed = launch.seed, let variant = DemoHabits.Variant(seed), let store else { return }
         do {
             let moment = clock.now
             let today = try await store.calendarSettings().day(of: moment, in: .current)
-            try await DemoHabits.add(to: store, today: today, at: moment, variant: seed)
+            try await DemoHabits.add(to: store, today: today, at: moment, variant: variant)
         } catch {
             Self.logger.error("The demo habits could not be added: \(String(describing: error), privacy: .public)")
         }

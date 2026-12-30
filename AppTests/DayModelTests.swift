@@ -244,3 +244,26 @@ private func ukrainian() throws -> DayText {
     #expect(ukrainian.unit("minutes", goal: 30) != "min")
     #expect(ukrainian.unit("minutes", goal: 30) != summary.unitName("minutes"))
 }
+
+// MARK: - The demo states
+
+@MainActor
+@Test func theDemoVariantsShowTheirStatesOfDay() async throws {
+    let allDone = try LocalDatabase.inMemory()
+    try await DemoHabits.add(to: allDone, today: thursday, at: moment, variant: .allDone)
+    let done = try await model(of: allDone).content(on: thursday, settings: settings)
+    #expect(done.isAllDone)
+    #expect(done.scheduledCount == 6)
+
+    let freeDay = try LocalDatabase.inMemory()
+    try await DemoHabits.add(to: freeDay, today: saturday, at: moment, variant: .freeDay)
+    let free = try await model(of: freeDay).content(on: saturday, settings: settings)
+    #expect(free.hasActiveHabits)
+    #expect(free.scheduledCount == 0)
+
+    let longText = try LocalDatabase.inMemory()
+    try await DemoHabits.add(to: longText, today: thursday, at: moment, variant: .longText)
+    let long = try await model(of: longText).content(on: thursday, settings: settings)
+    #expect(long.pending.first?.name.count == 40)
+    #expect(long.pending.first { $0.unit == "ml" }?.value == 1250)
+}
