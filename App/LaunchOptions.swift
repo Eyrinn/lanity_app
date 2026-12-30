@@ -27,8 +27,10 @@ enum BuildConfiguration: Sendable {
 /// - `-startPage more|day|habits`: the page the app opens on.
 /// - `-now <ISO 8601>`: a fixed current moment, such as `2026-12-23T09:41:00Z`, or a date
 ///   alone, such as `2026-12-23`, which fixes that date in the device's time zone.
-/// - `-seed empty|demo`: a database in memory, empty or filled with synthetic habits, in
-///   place of the database on the device.
+/// - `-seed empty|demo|demoCorrection|demoLongName`: a database in memory, empty or filled
+///   with synthetic habits, in place of the database on the device. `demoCorrection` also
+///   corrects today's value of the first habit, and `demoLongName` gives the first habit a name
+///   of 40 characters.
 /// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. `howToUse` and
 ///   `about` also open the How to use or the About Lanity dialog over it.
 /// - `-sheet newHabit`: the habit editor for a new habit, open over Habits at launch.
@@ -38,6 +40,8 @@ enum BuildConfiguration: Sendable {
 /// - `-editorScroll schedule|manage`: the part of the habit editor scrolled to the top when it
 ///   opens.
 /// - `-habitsTab active|archived`: the tab the Habits page opens on.
+/// - `-history <index>`: the history of the habit at `<index>`, counted from 0 in the order of
+///   the tab the Habits page opens on, open over Habits at launch.
 ///
 /// An argument with a value it does not know is ignored.
 struct LaunchOptions: Equatable, Sendable {
@@ -45,6 +49,10 @@ struct LaunchOptions: Equatable, Sendable {
     enum Seed: String, Sendable {
         case empty
         case demo
+        /// The demo habits, with today's value of the first habit corrected down after two taps.
+        case demoCorrection
+        /// The demo habits, with a name of 40 characters for the first habit.
+        case demoLongName
     }
 
     /// A sheet that is open at launch.
@@ -106,6 +114,8 @@ struct LaunchOptions: Equatable, Sendable {
     var sheet: Sheet?
     var editorScroll: HabitEditorSection?
     var habitsTab: HabitsTab = .active
+    /// The habit whose history is open at launch, counted from 0 in the order of `habitsTab`.
+    var history: Int?
 
     /// The standard start: Day, the device's clock and database, no sheet, and the Active tab
     /// on Habits.
@@ -122,6 +132,7 @@ struct LaunchOptions: Equatable, Sendable {
         sheet = values["-sheet"].flatMap(Sheet.init(argument:))
         editorScroll = values["-editorScroll"].flatMap(HabitEditorSection.init(rawValue:))
         habitsTab = values["-habitsTab"].flatMap(HabitsTab.init(rawValue:)) ?? .active
+        history = values["-history"].flatMap(Int.init).flatMap { $0 >= 0 ? $0 : nil }
     }
 
     /// The habit editor a Debug launch opens over Habits, with the part it scrolls to.

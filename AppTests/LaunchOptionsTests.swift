@@ -118,3 +118,50 @@ private let app = "/Applications/Lanity.app/Lanity"
     #expect(active.contains { $0.history.storedValue(on: today) > 0 })
     #expect(archived.allSatisfy { ($0.habit.archivedAt ?? .distantFuture) < moment })
 }
+
+@Test func aDebugBuildReadsTheHistoryToOpenAndTheDemoVariants() {
+    let options = LaunchOptions(arguments: [app, "-startPage", "habits", "-history", "2", "-seed", "demoCorrection"],
+                                configuration: .debug)
+    #expect(options.history == 2)
+    #expect(options.seed == .demoCorrection)
+    #expect(LaunchOptions(arguments: [app, "-seed", "demoLongName"], configuration: .debug).seed == .demoLongName)
+    #expect(LaunchOptions(arguments: [app, "-history", "-1"], configuration: .debug).history == nil)
+    #expect(LaunchOptions(arguments: [app, "-history", "first"], configuration: .debug).history == nil)
+    #expect(LaunchOptions(arguments: [app, "-history", "0"], configuration: .release).history == nil)
+}
+
+@Test func theFirstDemoHabitsHistoryEndsAsTheHistoryPageIsDrawn() async throws {
+    let store = try LocalDatabase.inMemory()
+    // Thursday, December 24, 2026, at 09:41 in the device's time zone.
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .current
+    let moment = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 9, minute: 41)))
+    let today = Day(year: 2026, month: 12, day: 24)
+    try await DemoHabits.add(to: store, today: today, at: moment)
+    let teeth = try #require(try await store.habits().first)
+    let history = teeth.history
+
+    #expect(history.value(on: today) == 1)
+    #expect(history.isDone(today.adding(days: -1)))
+    #expect(history.isDone(today.adding(days: -2)))
+    #expect(history.entries.contains { $0.day == today.adding(days: -2) && $0.kind == .backfill })
+    #expect(history.storedValue(on: today.adding(days: -3)) == 0)
+    #expect(!history.entries.contains { $0.kind == .correction })
+    #expect(history.entries.allSatisfy { $0.recordedAt <= moment })
+    let settings = CalendarSettings(firstWeekday: .sunday)
+    #expect(history.weekProgress(containing: today, today: today, settings: settings)
+        == HabitProgress(done: 3, target: 6))
+    #expect(history.monthProgress(today.calendarMonth, today: today) == HabitProgress(done: 19, target: 26))
+}
+
+@Test func theCorrectionDemoTakesOneOfTodaysTwoTapsBack() async throws {
+    let store = try LocalDatabase.inMemory()
+    let today = Day(year: 2026, month: 12, day: 24)
+    try await DemoHabits.add(to: store, today: today, at: .distantFuture, variant: .demoCorrection)
+    let teeth = try #require(try await store.habits().first)
+    let todays = teeth.history.entries.filter { $0.day == today }.sorted { $0.recordedAt < $1.recordedAt }
+
+    #expect(todays.map(\.delta) == [1, 1, -1])
+    #expect(todays.last?.kind == .correction)
+    #expect(teeth.history.value(on: today) == 1)
+}
