@@ -22,7 +22,8 @@ enum HabitsTab: String, CaseIterable, Sendable {
 /// archived habits, the one archived last first, each with a Restore button that makes it active again, last among the active habits.
 /// A tab with no habits shows an empty state in place of the hint and the rows.
 ///
-/// The add button opens the habit editor for a new habit.
+/// The add button opens the habit editor for a new habit. A tap on a habit, active or
+/// archived, pushes its history over the page.
 ///
 /// The title, the tabs and the hint scroll with the rows; the top bar above the page stays.
 struct HabitsPage: View {
@@ -31,7 +32,13 @@ struct HabitsPage: View {
     @State private var editor: EditorSheet?
     /// The habit editor a Debug launch asked for, until the habits it names are loaded.
     @State private var pendingEditor: HabitEditorLaunch.Request?
+    /// The history a Debug launch asked for, until the habits it names are loaded.
+    @State private var pendingHistory: Int?
+    /// The histories pushed over the page when the caller does not follow them.
+    @State private var ownPath: [HabitHistoryRoute] = []
+    private let path: Binding<[HabitHistoryRoute]>?
     private let sides: CGFloat
+    private let bottom: CGFloat
 
     @Environment(\.calendarSettings) private var calendarSettings
     @Environment(\.clock) private var clock
@@ -40,28 +47,58 @@ struct HabitsPage: View {
     /// - Parameters:
     ///   - store: The habits on the device. With no store, the page lists no habits.
     ///   - tab: The tab the page opens on.
-    ///   - sides: The space between the edges of the screen and the habit editor's content.
+    ///   - sides: The space between the edges of the screen and the page's content, the
+    ///     history's and the habit editor's.
+    ///   - bottom: The space between the bottom edge of the screen and the page's content.
+    ///   - path: The histories pushed over the page, for a caller that follows them. With none,
+    ///     the page keeps them itself.
     ///   - editorLaunch: The habit editor to open once the habits are loaded, from a Debug
     ///     launch argument.
+    ///   - historyLaunch: The habit whose history to open once the habits are loaded, from a
+    ///     Debug launch argument: its index, counted from 0 in the order of the tab the page
+    ///     opens on.
     init(store: (any HabitStoring)?, tab: HabitsTab = .active, sides: CGFloat = Tokens.Dimension.space24,
-         editorLaunch: HabitEditorLaunch.Request? = nil) {
+         bottom: CGFloat = 0, path: Binding<[HabitHistoryRoute]>? = nil,
+         editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil) {
         _model = State(initialValue: HabitsModel(store: store))
         _tab = State(initialValue: tab)
         self.sides = sides
+        self.bottom = bottom
+        self.path = path
         _pendingEditor = State(initialValue: editorLaunch)
+        _pendingHistory = State(initialValue: historyLaunch)
     }
 
     var body: some View {
-        Group {
-            if model.isLoaded && isEmpty {
-                emptyPage
-            } else {
-                list
+        NavigationStack(path: path ?? $ownPath) {
+            Group {
+                if model.isLoaded && isEmpty {
+                    emptyPage
+                } else {
+                    list
+                }
+            }
+            .padding(.horizontal, sides)
+            .padding(.bottom, bottom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The bottom inset already keeps clear of the Home indicator, so the safe area the
+            // navigation stack adds is not added again.
+            .ignoresSafeArea(.container, edges: .bottom)
+            .containerBackground(Tokens.Theme.bgCanvas, for: .navigation)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HabitHistoryRoute.self) { route in
+                HabitHistoryPage(route.id, model: model, sides: sides, bottom: bottom)
             }
         }
         .task { await model.follow() }
-        .onChange(of: model.active.map(\.id), initial: true) { openPendingEditor() }
-        .onChange(of: model.isLoaded) { openPendingEditor() }
+        .onChange(of: model.active.map(\.id), initial: true) {
+            openPendingEditor()
+            openPendingHistory()
+        }
+        .onChange(of: model.isLoaded) {
+            openPendingEditor()
+            openPendingHistory()
+        }
         .sheet(item: $editor) { sheet in
             HabitEditor(sheet.target, model: model, today: today, sides: sides,
                         scrollTo: sheet.scrollTo, confirmsDelete: sheet.confirmsDelete)
@@ -87,6 +124,25 @@ struct HabitsPage: View {
                                  confirmsDelete: confirmsDelete)
         }
         pendingEditor = nil
+    }
+
+    /// Opens the history a Debug launch asked for, once the habit it names is on the page.
+    private func openPendingHistory() {
+        guard let index = pendingHistory, model.isLoaded else { return }
+        let habits = tab == .active ? model.active : model.archived
+        guard habits.indices.contains(index) else { return }
+        openHistory(of: habits[index])
+        pendingHistory = nil
+    }
+
+    /// Pushes the history of `habit` over the page.
+    private func openHistory(of habit: HabitSnapshot) {
+        let route = HabitHistoryRoute(id: habit.id)
+        if let path {
+            path.wrappedValue.append(route)
+        } else {
+            ownPath.append(route)
+        }
     }
 
     /// Whether the tab on the screen has no habits.
@@ -130,10 +186,13 @@ struct HabitsPage: View {
     private func activeRow(_ habit: HabitSnapshot) -> some View {
         let index = model.active.firstIndex { $0.id == habit.id }
         return HabitListRow(emoji: habit.habit.emoji, tone: .accent, name: habit.habit.name,
-                            nameColor: Tokens.Theme.textPrimary, detail: summaryLine(of: habit)) {
+                            nameColor: Tokens.Theme.textPrimary, detail: summaryLine(of: habit),
+                            open: { openHistory(of: habit) }) {
             DragHandle()
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { openHistory(of: habit) }
         .accessibilityActions {
             if let index, index > 0 {
                 Button("Move up") { _ = model.move(habit.id, by: -1) }
@@ -146,7 +205,8 @@ struct HabitsPage: View {
 
     private func archivedRow(_ habit: HabitSnapshot) -> some View {
         HabitListRow(emoji: habit.habit.emoji, tone: .neutral, name: habit.habit.name,
-                     nameColor: Tokens.Theme.textSecondary, detail: archivedLines(of: habit)) {
+                     nameColor: Tokens.Theme.textSecondary, detail: archivedLines(of: habit),
+                     open: { openHistory(of: habit) }) {
             Button("Restore") { _ = model.restore(habit.id) }
                 .buttonStyle(.tinted(.compact))
                 .accessibilityLabel(Text("Restore \(habit.habit.name)",
@@ -318,14 +378,12 @@ private extension View {
 
 #Preview("Light") {
     HabitsPage(store: nil)
-        .padding(.horizontal, Tokens.Dimension.space24)
         .background(Tokens.Theme.bgCanvas)
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
     HabitsPage(store: nil, tab: .archived)
-        .padding(.horizontal, Tokens.Dimension.space24)
         .background(Tokens.Theme.bgCanvas)
         .preferredColorScheme(.dark)
 }

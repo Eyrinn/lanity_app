@@ -45,7 +45,7 @@ struct LanityApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(startPage: launch.startPage, sheet: launch.sheet, habitsTab: launch.habitsTab,
-                     editorLaunch: launch.editorLaunch)
+                     editorLaunch: launch.editorLaunch, historyLaunch: launch.history)
                 .environment(\.habitStore, store)
                 .environment(\.clock, clock)
                 .environment(settings)
@@ -113,14 +113,14 @@ struct LanityApp: App {
     }
 
     /// Fills the database in memory with the synthetic habits when a Debug launch asked for
-    /// `-seed demo`. Does nothing otherwise.
+    /// `-seed demo` or one of its variants. Does nothing otherwise.
     private func seedDemoHabits() async {
         #if DEBUG
-        guard launch.seed == .demo, let store else { return }
+        guard let seed = launch.seed, seed != .empty, let store else { return }
         do {
             let moment = clock.now
             let today = try await store.calendarSettings().day(of: moment, in: .current)
-            try await DemoHabits.add(to: store, today: today, at: moment)
+            try await DemoHabits.add(to: store, today: today, at: moment, variant: seed)
         } catch {
             Self.logger.error("The demo habits could not be added: \(String(describing: error), privacy: .public)")
         }

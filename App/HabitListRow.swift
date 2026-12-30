@@ -13,6 +13,9 @@ import SwiftUI
 /// every text size. The emoji tile keeps its size at every text size. VoiceOver reads the name
 /// and the lines as one element; the trailing control is its own element unless the caller
 /// hides it.
+///
+/// A row given an action to open runs it on a tap anywhere outside its trailing control, and
+/// VoiceOver reads the name and the lines as a button that runs it.
 struct HabitListRow<Trailing: View>: View {
     private let emoji: String
     private let tone: EmojiTile.Tone
@@ -20,6 +23,7 @@ struct HabitListRow<Trailing: View>: View {
     private let nameColor: Color
     private let detail: String
     private let trailing: Trailing
+    private let open: (() -> Void)?
 
     /// - Parameters:
     ///   - emoji: The habit's emoji.
@@ -27,15 +31,17 @@ struct HabitListRow<Trailing: View>: View {
     ///   - name: The habit's name.
     ///   - nameColor: The colour of the name.
     ///   - detail: The text under the name. A line break in it starts a new line.
+    ///   - open: What a tap on the row does, such as opening the habit's history.
     ///   - trailing: The control at the end of the row.
     init(emoji: String, tone: EmojiTile.Tone, name: String, nameColor: Color, detail: String,
-         @ViewBuilder trailing: () -> Trailing) {
+         open: (() -> Void)? = nil, @ViewBuilder trailing: () -> Trailing) {
         self.emoji = emoji
         self.tone = tone
         self.name = name
         self.nameColor = nameColor
         self.detail = detail
         self.trailing = trailing()
+        self.open = open
     }
 
     var body: some View {
@@ -54,12 +60,16 @@ struct HabitListRow<Trailing: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(open == nil ? [] : .isButton)
+            .accessibilityAction { open?() }
             trailing
         }
         .padding(.vertical, Tokens.Dimension.space12)
         .padding(.leading, Tokens.Dimension.space12)
         .padding(.trailing, Tokens.Dimension.space16)
         .contentShape(.dragPreview, HabitCard.shape)
+        .contentShape(.interaction, Rectangle())
+        .onTapGesture { open?() }
     }
 }
 

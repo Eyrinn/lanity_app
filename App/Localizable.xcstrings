@@ -1,6 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@" : {
+      "comment" : "A habit's name as the user typed it, shown as it is.",
+      "shouldTranslate" : false
+    },
     "%@ a day" : {
       "comment" : "The daily goal of an archived habit with its unit, such as \"20 minutes a day\".",
       "localizations" : {
@@ -8,6 +12,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ на день"
+          }
+        }
+      }
+    },
+    "%@, done" : {
+      "comment" : "What VoiceOver reads for the value of a done day, such as \"2 of 2 times, done\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, виконано"
           }
         }
       }
@@ -25,6 +40,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, сторінка %2$lld з %3$lld"
+          }
+        }
+      }
+    },
+    "%lld / %@" : {
+      "comment" : "A day's value against its daily goal with the goal's unit, such as \"1 / 2 times\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$@"
           }
         }
       }
@@ -347,8 +373,19 @@
         }
       }
     },
+    "%lld of %@" : {
+      "comment" : "What VoiceOver reads for a day's value against its daily goal, such as \"1 of 2 times\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %2$@"
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
-      "comment" : "The weekly quota in the habit editor's stepper: the done days the week asks for, of the selected days.",
+      "comment" : "One number of another, such as \"6 of 7\": a weekly quota of the selected days, or the done days of a week or a month against its goal.",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -688,6 +725,17 @@
         }
       }
     },
+    "Backfilled" : {
+      "comment" : "The badge of an entry recorded later for a past day in a habit's history.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додано пізніше"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "The button that closes the delete confirmation and keeps the habit.",
       "localizations" : {
@@ -739,6 +787,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закриває колесо."
+          }
+        }
+      }
+    },
+    "Corrected" : {
+      "comment" : "The badge of a correction entry in a habit's history.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виправлено"
           }
         }
       }
@@ -875,6 +934,17 @@
         }
       }
     },
+    "Drink a full glass of water after waking" : {
+      "comment" : "A demo habit's name, 40 characters long, for the state with a long name.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Випити склянку води після пробудження"
+          }
+        }
+      }
+    },
     "Each + on Day adds this amount: from 1 to the daily goal (%@)." : {
       "comment" : "The note under the goal while the step per tap wheel is open. The value is the daily goal with its unit.",
       "localizations" : {
@@ -886,6 +956,17 @@
         }
       }
     },
+    "Edit" : {
+      "comment" : "The action in the bar of a habit's history that opens the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити"
+          }
+        }
+      }
+    },
     "Edit habit" : {
       "comment" : "The title of the habit editor for an existing habit.",
       "localizations" : {
@@ -893,6 +974,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Редагувати звичку"
+          }
+        }
+      }
+    },
+    "Entered %@ at %@" : {
+      "comment" : "When a backfilled entry was written, such as \"Entered Wed, Dec 23 at 08:15\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внесено %1$@ о %2$@"
           }
         }
       }
@@ -1029,6 +1121,17 @@
         }
       }
     },
+    "Hidden from Day. Its history is kept." : {
+      "comment" : "The note on the banner of an archived habit's history.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приховано з Дня. Її історію збережено."
+          }
+        }
+      }
+    },
     "How to use" : {
       "comment" : "The settings row that opens the short guide, and the title of that guide.",
       "localizations" : {
@@ -1117,6 +1220,17 @@
         }
       }
     },
+    "Mark a past day" : {
+      "comment" : "The button in a habit's history that records a value for a past day.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позначити минулий день"
+          }
+        }
+      }
+    },
     "Monthly goal" : {
       "comment" : "The habit editor's row for the done days the month asks for.",
       "localizations" : {
@@ -1201,6 +1315,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В архіві порожньо"
+          }
+        }
+      }
+    },
+    "Nothing recorded" : {
+      "comment" : "A day in a habit's history that has no entries.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не записано"
           }
         }
       }
@@ -1586,6 +1711,28 @@
         }
       }
     },
+    "This week" : {
+      "comment" : "The label of the card with this week's done days in a habit's history.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей тиждень"
+          }
+        }
+      }
+    },
+    "Today, %@" : {
+      "comment" : "The title of today in a habit's history, such as \"Today, Thu, Dec 24\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні, %@"
+          }
+        }
+      }
+    },
     "Today: %lld / %lld %@" : {
       "comment" : "The text of a reminder: the day's value, the daily goal, and the unit the user typed, such as \"Today: 3 / 8 glasses\".",
       "localizations" : {
@@ -1770,6 +1917,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "пляшки"
+          }
+        }
+      }
+    },
+    "days done" : {
+      "comment" : "The caption under the done days of a week or a month in a habit's history, such as \"3 of 6\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "днів виконано"
           }
         }
       }

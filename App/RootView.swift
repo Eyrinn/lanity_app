@@ -11,10 +11,15 @@ import SwiftUI
 /// and the app opens on Day. The top bar stays in place over the pager: its dots follow the
 /// page on the screen, a tap on a dot moves to its page, and its settings button opens the
 /// settings sheet. When the page changes, VoiceOver announces its name and its position. A page
-/// request, such as the one a tapped reminder makes, closes the settings sheet and opens its
-/// page.
+/// request, such as the one a tapped reminder makes, closes the settings sheet and a history
+/// open over Habits, and opens its page.
+///
+/// While a habit's history is open over Habits, the top bar is hidden and the pager does not
+/// move, so a swipe from the leading edge only goes back to Habits.
 struct RootView: View {
     @State private var page: Page?
+    /// The histories pushed over Habits.
+    @State private var historyPath: [HabitHistoryRoute] = []
     @State private var isSettingsPresented: Bool
     @State private var safeArea = EdgeInsets()
     /// The dialog open over the settings sheet at launch, from a Debug launch argument. It is
@@ -24,6 +29,8 @@ struct RootView: View {
     private let habitsTab: HabitsTab
     /// The habit editor open over Habits at launch, from a Debug launch argument.
     private let editorLaunch: HabitEditorLaunch.Request?
+    /// The habit whose history is open over Habits at launch, from a Debug launch argument.
+    private let historyLaunch: Int?
 
     @Environment(AppSettings.self) private var settings
     @Environment(PageRequest.self) private var pageRequest: PageRequest?
@@ -36,17 +43,23 @@ struct RootView: View {
     ///     sheets come through `editorLaunch`.
     ///   - habitsTab: The tab the Habits page opens on.
     ///   - editorLaunch: The habit editor open over Habits at launch.
+    ///   - historyLaunch: The habit whose history is open over Habits at launch: its index,
+    ///     counted from 0 in the order of `habitsTab`.
     init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil, habitsTab: HabitsTab = .active,
-         editorLaunch: HabitEditorLaunch.Request? = nil) {
+         editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil) {
         _page = State(initialValue: startPage)
         self.habitsTab = habitsTab
         self.editorLaunch = editorLaunch
+        self.historyLaunch = historyLaunch
         _isSettingsPresented = State(initialValue: sheet?.isSettings ?? false)
         _launchDialog = State(initialValue: sheet?.dialog)
     }
 
     /// The page on the screen.
     var currentPage: Page { page ?? .start }
+
+    /// Whether a habit's history is open over Habits.
+    var isHistoryOpen: Bool { !historyPath.isEmpty }
 
     var body: some View {
         let insets = PageInsets(safeArea: safeArea)
@@ -57,13 +70,15 @@ struct RootView: View {
             Tokens.Theme.bgCanvas
                 .ignoresSafeArea()
             VStack(spacing: Tokens.Dimension.space16) {
-                Toolbar(
-                    selection: pageIndex,
-                    count: Page.allCases.count,
-                    pageDescription: { Text(Page(index: $0)?.accessibilityDescription ?? "") },
-                    onSettings: { isSettingsPresented = true }
-                )
-                .padding(.horizontal, insets.sides)
+                if !isHistoryOpen {
+                    Toolbar(
+                        selection: pageIndex,
+                        count: Page.allCases.count,
+                        pageDescription: { Text(Page(index: $0)?.accessibilityDescription ?? "") },
+                        onSettings: { isSettingsPresented = true }
+                    )
+                    .padding(.horizontal, insets.sides)
+                }
                 pager(insets: insets)
             }
             .padding(.top, insets.top)
@@ -78,6 +93,7 @@ struct RootView: View {
         .onChange(of: pageRequest?.page, initial: true) { _, requested in
             guard let requested else { return }
             isSettingsPresented = false
+            historyPath = []
             page = requested
             pageRequest?.page = nil
         }
@@ -91,14 +107,15 @@ struct RootView: View {
             LazyHStack(spacing: 0) {
                 ForEach(Page.allCases) { page in
                     content(of: page, insets: insets)
-                        .padding(.horizontal, insets.sides)
-                        .padding(.bottom, insets.bottom)
+                        // A page can scroll while the pager is held still.
+                        .scrollDisabled(false)
                         .containerRelativeFrame([.horizontal, .vertical])
                         .id(page)
                 }
             }
             .scrollTargetLayout()
         }
+        .scrollDisabled(isHistoryOpen)
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $page)
         .scrollIndicators(.hidden)
@@ -109,11 +126,16 @@ struct RootView: View {
         switch page {
         case .more:
             MoreToComePage()
+                .padding(.horizontal, insets.sides)
+                .padding(.bottom, insets.bottom)
         case .day:
             // This page shows the empty canvas.
             Color.clear
         case .habits:
-            HabitsPage(store: habitStore, tab: habitsTab, sides: insets.sides, editorLaunch: editorLaunch)
+            // Habits sets its own insets, so a history pushed over it runs from edge to edge and
+            // a swipe from the edge of the screen goes back.
+            HabitsPage(store: habitStore, tab: habitsTab, sides: insets.sides, bottom: insets.bottom,
+                       path: $historyPath, editorLaunch: editorLaunch, historyLaunch: historyLaunch)
         }
     }
 

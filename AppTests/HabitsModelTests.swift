@@ -254,9 +254,14 @@ private let pastMidnight: Date = {
     let model = HabitsModel(store: store)
     model.show(try await store.habits())
 
-    await model.archive(ids[0], at: moment)?.value
+    let saving = model.archive(ids[0], at: moment)
 
+    // The habit moves at once, so a history that shows it keeps showing it, now archived.
     #expect(model.active.map(\.habit.name) == ["Water"])
+    #expect(model.archived.map(\.habit.name) == ["Teeth"])
+    #expect(model.snapshot(for: ids[0])?.habit.archivedAt == moment)
+    #expect(model.snapshot(for: ids[0])?.history.storedValue(on: today) == 1)
+    await saving?.value
     let teeth = try #require(try await store.habits().first { $0.id == ids[0] })
     #expect(teeth.habit.isArchived)
     #expect(teeth.history.storedValue(on: today) == 1)

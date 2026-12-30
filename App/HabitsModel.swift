@@ -120,13 +120,24 @@ final class HabitsModel {
         }
     }
 
-    /// Archives the active habit `id` at `moment`: it leaves the active habits at once, keeps
-    /// its history, and the store's next report lists it among the archived ones. The returned
-    /// task saves it.
+    /// Archives the active habit `id` at `moment`: it moves from the active habits to the top of
+    /// the archived ones at once, with its history, so a page that shows the habit keeps showing
+    /// it. The returned task saves it.
     @discardableResult
     func archive(_ id: Habit.ID, at moment: Date) -> Task<Void, Never>? {
-        active.removeAll { $0.id == id }
+        if let index = active.firstIndex(where: { $0.id == id }) {
+            let snapshot = active.remove(at: index)
+            var habit = snapshot.habit
+            habit.archivedAt = moment
+            archived.insert(HabitSnapshot(habit: habit, history: snapshot.history,
+                                          reminders: snapshot.reminders), at: 0)
+        }
         return save { try await $0.archiveHabit(id, at: moment) }
+    }
+
+    /// The habit `id`, active or archived, as the page shows it, or nil when there is none.
+    func snapshot(for id: Habit.ID) -> HabitSnapshot? {
+        active.first { $0.id == id } ?? archived.first { $0.id == id }
     }
 
     /// Deletes the habit `id` with its whole history. It leaves the page at once, and the
