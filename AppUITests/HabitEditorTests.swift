@@ -4,10 +4,8 @@
 
 import XCTest
 
-/// Drives the habit editor over the synthetic demo habits, as a person does: a new habit saved
-/// with the defaults, the weekdays and the weekly quota, closing without saving, a swipe down over
-/// unsaved changes, and the delete confirmation. A screenshot of each editor state is kept with the
-/// test result.
+/// Drives the habit editor over the synthetic demo habits, as a person does. Each test name says
+/// the case it checks. A screenshot of each editor state is kept with the test result.
 final class HabitEditorTests: XCTestCase {
     @MainActor
     func testAHabitSavedWithTheDefaultsAppearsLastOnHabits() throws {
