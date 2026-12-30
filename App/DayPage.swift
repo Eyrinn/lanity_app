@@ -124,8 +124,10 @@ struct DayPage: View {
 
     /// The title of the Done section. The app's strings already hold "Done" as the button
     /// that closes a sheet, which another language may translate differently, so the section
-    /// has its own key. `SectionHeader` looks its title up again; the translated title is not
-    /// a key, so it is shown as it is.
+    /// has its own key. `SectionHeader` looks its title up again. In English the translated
+    /// title is "Done", which is the key of that button, so the second lookup finds it: the
+    /// English title stays "Done" only while that button's English text is "Done" too. In
+    /// another language the translated title is not a key, so it is shown as it is.
     private var doneTitle: String {
         String(localized: "Done section", defaultValue: "Done", bundle: .main, locale: locale,
                comment: "The header of the section of habits that reached today's goal on Day.")
