@@ -615,6 +615,17 @@
         }
       }
     },
+    "Add time" : {
+      "comment" : "The row in the habit editor that adds a reminder time.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати час"
+          }
+        }
+      }
+    },
     "Add your first habit" : {
       "comment" : "The title of the Habits page when there are no active habits.",
       "localizations" : {
@@ -710,6 +721,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принаймні один день залишається вибраним."
+          }
+        }
+      }
+    },
+    "At least one time stays while reminders are on." : {
+      "comment" : "What VoiceOver adds for the remove button of the only reminder time, which is disabled while reminders are on.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки нагадування увімкнено, залишається принаймні один час."
           }
         }
       }
@@ -1176,6 +1198,17 @@
         }
       }
     },
+    "Lanity can’t remind you: notifications are turned off for it in iOS Settings. Your times are kept." : {
+      "comment" : "The text of the card in the habit editor that shows when the user turned notifications off for the app.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanity не може нагадати: сповіщення для неї вимкнено в Параметрах iOS. Час нагадувань збережено."
+          }
+        }
+      }
+    },
     "Lanity grows one piece at a time. This space is kept for what comes next." : {
       "comment" : "The note on the page for the sections still to come.",
       "localizations" : {
@@ -1330,6 +1363,28 @@
         }
       }
     },
+    "Notifications" : {
+      "comment" : "The title of the Notifications section in the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення"
+          }
+        }
+      }
+    },
+    "Notifications are off" : {
+      "comment" : "The title of the card in the habit editor that shows when the user turned notifications off for the app.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення вимкнено"
+          }
+        }
+      }
+    },
     "OK" : {
       "comment" : "The button that closes the message that the habit was not saved.",
       "localizations" : {
@@ -1363,6 +1418,17 @@
         }
       }
     },
+    "Open Settings" : {
+      "comment" : "The button that opens the app's page in the system Settings, on the card that says notifications are off.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Параметри"
+          }
+        }
+      }
+    },
     "Open a habit and tap Mark a past day. Such entries are marked as backfilled." : {
       "comment" : "The text of the fourth step in the How to use guide. Mark a past day is the name of a button.",
       "localizations" : {
@@ -1370,6 +1436,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрийте звичку й торкніться «Позначити минулий день». Такі записи позначаються як додані пізніше."
+          }
+        }
+      }
+    },
+    "Opens a wheel to change the time." : {
+      "comment" : "What VoiceOver adds for a reminder time in the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває колесо, щоб змінити час."
           }
         }
       }
@@ -1425,6 +1502,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Читання"
+          }
+        }
+      }
+    },
+    "Remind me" : {
+      "comment" : "The switch in the habit editor that turns the habit's reminders on and off.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагадувати"
+          }
+        }
+      }
+    },
+    "Reminder time" : {
+      "comment" : "What VoiceOver reads for a reminder time in the habit editor, before the time.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час нагадування"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "comment" : "What VoiceOver reads for the button that removes a reminder time, with the time, such as \"Remove 8:00 AM\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити %@"
           }
         }
       }
@@ -1722,6 +1832,17 @@
         }
       }
     },
+    "Time" : {
+      "comment" : "What VoiceOver reads for the wheel that sets a reminder time.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час"
+          }
+        }
+      }
+    },
     "Today, %@" : {
       "comment" : "The title of today in a habit's history, such as \"Today, Thu, Dec 24\".",
       "localizations" : {
@@ -1779,6 +1900,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назва одиниці"
+          }
+        }
+      }
+    },
+    "Up to 10 times a day. Turn the switch off to mute this habit." : {
+      "comment" : "The note under the reminder times in the habit editor.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До 10 разів на день. Вимкніть перемикач, щоб ця звичка не нагадувала."
           }
         }
       }

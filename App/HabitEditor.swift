@@ -27,8 +27,8 @@ enum HabitEditorSection: String, Sendable {
 }
 
 /// The sheet that creates a habit or changes one: its emoji, name, unit, daily goal, step per
-/// tap, weekdays, weekly quota and monthly goal, and, for an existing habit, Archive and
-/// Delete.
+/// tap, weekdays, weekly quota, monthly goal and reminders, and, for an existing habit, Archive
+/// and Delete.
 ///
 /// Holding the plus or the minus of the daily goal repeats the change, faster the longer it is
 /// held.
@@ -68,6 +68,9 @@ struct HabitEditor: View {
     /// Whether the delete confirmation opens once the sheet is on the screen.
     private let confirmsDeleteOnAppear: Bool
     @State private var isDiscardConfirmationPresented = false
+    /// The user's answer about notifications, read when the sheet opens and each time the app
+    /// is active again, such as after a visit to the system Settings.
+    @State private var notificationAnswer = NotificationAnswer.notAsked
     @FocusState private var isNameFocused: Bool
 
     @Environment(\.dismiss) private var dismiss
@@ -75,6 +78,7 @@ struct HabitEditor: View {
     @Environment(\.locale) private var locale
     @Environment(\.calendarSettings) private var calendarSettings
     @Environment(\.notificationPermission) private var notificationPermission
+    @Environment(\.scenePhase) private var scenePhase
 
     /// - Parameters:
     ///   - target: The habit to edit, or `.new` for a new one.
@@ -142,8 +146,8 @@ struct HabitEditor: View {
                         goalSection
                         scheduleSection
                             .id(HabitEditorSection.schedule)
-                        // The habit's reminders are to get their own section here, between
-                        // Schedule and Manage.
+                        NotificationsSection(form: $form, answer: notificationAnswer)
+                            .id(HabitEditorSection.notifications)
                         if target.snapshot != nil {
                             manageSection
                                 .id(HabitEditorSection.manage)
@@ -201,6 +205,10 @@ struct HabitEditor: View {
             if focused {
                 isStepWheelOpen = false
             }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            notificationAnswer = await notificationPermission.answer()
         }
     }
 
@@ -503,7 +511,7 @@ struct HabitEditor: View {
             if saved {
                 // The system asks over the editor. A system alert makes the app inactive, and
                 // the app rebuilds the reminders when it is active again after the answer.
-                await notificationPermission.askIfNeeded(after: draft)
+                notificationAnswer = await notificationPermission.askIfNeeded(after: draft)
             }
             isSaving = false
             if saved {
