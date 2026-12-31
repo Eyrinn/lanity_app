@@ -184,7 +184,9 @@ final class HabitHistoryTests: XCTestCase {
         XCTAssertLessThan(friday.frame.minY, top, "The content of a tall sheet does not scroll.")
 
         // The first swipe scrolls the content back to its top, and the next one moves the sheet.
-        scroll(from: friday, by: 380)
+        // It is longer than the scroll above: on a slow machine the content starts to move only
+        // after the finger has gone a part of the way.
+        scroll(from: app.windows.firstMatch, at: 0.35, by: 500)
         XCTAssertTrue(friday.exists, "A swipe down on content scrolled down closes the sheet.")
         // On a slow machine the content is still on its way to the top here.
         let deadline = Date().addingTimeInterval(5)
@@ -253,12 +255,13 @@ final class HabitHistoryTests: XCTestCase {
         return app
     }
 
-    /// Scrolls with a finger by `distance` points from the middle of `element`, down when it is
-    /// positive. The finger stops before it lifts, so the content does not run on: how far it
-    /// would run depends on the speed of the machine.
+    /// Scrolls with a finger by `distance` points from the middle of `element`, or from the part
+    /// `height` of its height, down when `distance` is positive. The finger stops before it
+    /// lifts, so the content does not run on: how far it would run depends on the speed of the
+    /// machine.
     @MainActor
-    private func scroll(from element: XCUIElement, by distance: CGFloat) {
-        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    private func scroll(from element: XCUIElement, at height: CGFloat = 0.5, by distance: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
                     withVelocity: .default, thenHoldForDuration: 0.5)
     }
