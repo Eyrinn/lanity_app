@@ -178,17 +178,37 @@ final class HabitHistoryTests: XCTestCase {
         XCTAssertTrue(friday.waitForExistence(timeout: 10), "The calendar is not open.")
         keepScreenshot(of: app, named: "mark-past-day-largest-text")
 
-        let before = friday.frame.minY
-        friday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        let top = friday.frame.minY
+        scroll(from: friday, by: -300)
         XCTAssertTrue(app.buttons["Cancel"].isHittable, "The header scrolls away with the content.")
-        XCTAssertLessThan(friday.frame.minY, before, "The content of a tall sheet does not scroll.")
+        XCTAssertLessThan(friday.frame.minY, top, "The content of a tall sheet does not scroll.")
 
         // The first swipe scrolls the content back to its top, and the next one moves the sheet.
-        swipeDown(from: friday, by: 380)
+        scroll(from: friday, by: 380)
         XCTAssertTrue(friday.exists, "A swipe down on content scrolled down closes the sheet.")
+        // On a slow machine the content is still on its way to the top here.
+        let deadline = Date().addingTimeInterval(5)
+        while abs(friday.frame.minY - top) > 1, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        XCTAssertEqual(friday.frame.minY, top, accuracy: 1, "A swipe down does not scroll the content back to its top.")
         swipeDown(from: app.windows.firstMatch, by: 280)
         XCTAssertTrue(friday.waitForNonExistence(timeout: 5), "A swipe down from the top does not close the sheet.")
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5), "The history does not come back.")
+    }
+
+    @MainActor
+    func testASwipeDownOnTheHeaderClosesASheetScrolledDown() throws {
+        let app = launch(tab: "active", now: "2026-12-24", history: 0, sheet: "markPastDayPicker",
+                         textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        let friday = app.buttons["Friday, December 18, 2026"]
+        XCTAssertTrue(friday.waitForExistence(timeout: 10), "The calendar is not open.")
+
+        let top = friday.frame.minY
+        scroll(from: friday, by: -300)
+        XCTAssertLessThan(friday.frame.minY, top, "The content of a tall sheet does not scroll.")
+        swipeDown(from: app.staticTexts["Mark a past day"].firstMatch, by: 280)
+        XCTAssertTrue(friday.waitForNonExistence(timeout: 5), "A swipe down on the header does not close the sheet.")
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5), "The history does not come back.")
     }
 
@@ -231,6 +251,16 @@ final class HabitHistoryTests: XCTestCase {
         }
         app.launch()
         return app
+    }
+
+    /// Scrolls with a finger by `distance` points from the middle of `element`, down when it is
+    /// positive. The finger stops before it lifts, so the content does not run on: how far it
+    /// would run depends on the speed of the machine.
+    @MainActor
+    private func scroll(from element: XCUIElement, by distance: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                    withVelocity: .default, thenHoldForDuration: 0.5)
     }
 
     /// Drags a finger down by `distance` points from the middle of `element`, without a flick.

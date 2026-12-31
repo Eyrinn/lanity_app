@@ -37,8 +37,9 @@ extension View {
 ///
 /// It closes as a system sheet does: with a swipe down, with a tap on the scrim and with the
 /// VoiceOver escape gesture, and through the `close` its header is given. A swipe down that
-/// starts on content scrolled down scrolls it back up instead. Touches and VoiceOver do not
-/// reach the page behind it. The card slides in and out; with Reduce Motion it fades.
+/// starts on content scrolled down scrolls it back up instead; one that starts on the header
+/// always moves the card. Touches and VoiceOver do not reach the page behind it. The card slides
+/// in and out; with Reduce Motion it fades.
 struct SheetCard<Header: View, Content: View>: View {
     private let insets: PageInsets
     private let header: (_ close: @escaping () -> Void) -> Header
@@ -98,6 +99,8 @@ struct SheetCard<Header: View, Content: View>: View {
     private var card: some View {
         CardLayout {
             header(close)
+                .contentShape(.rect)
+                .gesture(swipeDown(isEnabled: true))
             ScrollView(.vertical) { content }
                 .scrollIndicators(.hidden)
                 .scrollDisabled(!isScrollable)
@@ -107,16 +110,23 @@ struct SheetCard<Header: View, Content: View>: View {
                     isScrollable = $1
                 }
                 .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 1 } action: { isScrolledDown = $1 }
+                .gesture(swipeDown(isEnabled: !isScrolledDown))
         }
         .background(Tokens.Theme.bgSheet)
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Dimension.radius24, style: .continuous))
-        .gesture(SwipeDown(isEnabled: !isScrolledDown) { drag = $0 } onEnd: { closes in
+    }
+
+    /// The swipe down that moves the card with the finger, and closes it or puts it back.
+    private func swipeDown(isEnabled: Bool) -> SwipeDown {
+        SwipeDown(isEnabled: isEnabled) {
+            drag = $0
+        } onEnd: { closes in
             if closes {
                 close()
             } else {
                 withAnimation(.snappy) { drag = 0 }
             }
-        })
+        }
     }
 
     private var motion: Animation {
