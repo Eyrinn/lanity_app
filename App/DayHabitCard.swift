@@ -15,8 +15,9 @@ import SwiftUI
 ///
 /// The name stays on one line and is cut at the end when it does not fit; the value keeps its
 /// width. At the accessibility text sizes the tile and the button sit on top, and the name,
-/// the value and the week wrap below them. The tile and the button keep their size at every
-/// text size.
+/// the value and the week wrap below them. The tile is medium at the standard text sizes and
+/// large at the accessibility text sizes; it does not grow with the text size otherwise. The
+/// button keeps its size at every text size.
 ///
 /// VoiceOver reads the card as one element: the name, the value with its unit and the week.
 /// Its default action is the + of a card still short of its goal.
