@@ -129,7 +129,7 @@ struct RootView: View {
                 .padding(.horizontal, insets.sides)
                 .padding(.bottom, insets.bottom)
         case .day:
-            DayPage(store: habitStore)
+            DayPage(store: habitStore, sides: insets.sides, bottom: insets.bottom)
         case .habits:
             // Habits sets its own insets, so a history pushed over it runs from edge to edge and
             // a swipe from the edge of the screen goes back.

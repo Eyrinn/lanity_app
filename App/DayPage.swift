@@ -29,15 +29,23 @@ struct DayPage: View {
     @State private var steps = 0
     /// Counts the goals reached, so each one plays a success haptic.
     @State private var goalsReached = 0
+    private let sides: CGFloat
+    private let bottom: CGFloat
 
     @Environment(\.calendarSettings) private var calendarSettings
     @Environment(\.clock) private var clock
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
 
-    /// - Parameter store: The habits on the device. With no store, the page shows no habits.
-    init(store: (any HabitStoring)?) {
+    /// - Parameters:
+    ///   - store: The habits on the device. With no store, the page shows no habits.
+    ///   - sides: The space between the edges of the screen and the page's content.
+    ///   - bottom: The space between the bottom edge of the screen and the page's content,
+    ///     which keeps the end of the scroll clear of the Home indicator.
+    init(store: (any HabitStoring)?, sides: CGFloat = Tokens.Dimension.space24, bottom: CGFloat = 0) {
         _model = State(initialValue: DayModel(store: store))
+        self.sides = sides
+        self.bottom = bottom
     }
 
     var body: some View {
@@ -57,6 +65,9 @@ struct DayPage: View {
                 .scrollIndicators(.hidden)
             }
         }
+        .padding(.horizontal, sides)
+        .padding(.bottom, bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task { await model.follow() }
         .task(id: calendarSettings) { await followDays() }
         .onChange(of: scenePhase) { _, phase in
@@ -223,14 +234,12 @@ private extension View {
 
 #Preview("Light") {
     DayPage(store: nil)
-        .padding(.horizontal, Tokens.Dimension.space24)
         .background(Tokens.Theme.bgCanvas)
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
     DayPage(store: nil)
-        .padding(.horizontal, Tokens.Dimension.space24)
         .background(Tokens.Theme.bgCanvas)
         .preferredColorScheme(.dark)
 }

@@ -43,6 +43,42 @@ final class DayPageTests: XCTestCase {
         keepScreenshot(of: app, named: "after")
     }
 
+    /// The page keeps 24 points from each side of the screen, as the other pages do on a phone
+    /// with a Home indicator, and the end of its content stays at least 40 points above the
+    /// bottom edge, clear of the Home indicator.
+    @MainActor
+    func testThePageKeepsItsInsetsFromTheEdgesOfTheScreen() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+        let app = XCUIApplication()
+        app.launchArguments = ["-seed", "demo", "-now", "2026-12-24",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let summary = app.staticTexts["Done today: 3 of 6"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 10), "The summary is not on the screen.")
+        let screen = app.windows.firstMatch.frame
+        let sides: CGFloat = 24
+        let bottom: CGFloat = 40
+        XCTAssertGreaterThanOrEqual(summary.frame.minX - screen.minX, sides - 0.5,
+                                    "The summary starts closer than 24 points to the left edge.")
+
+        let cards = app.descendants(matching: .any).matching(identifier: "dayCard")
+        XCTAssertGreaterThan(cards.count, 0, "No card is on the screen.")
+        let first = cards.element(boundBy: 0)
+        XCTAssertGreaterThanOrEqual(first.frame.minX - screen.minX, sides - 0.5,
+                                    "A card starts closer than 24 points to the left edge.")
+        XCTAssertGreaterThanOrEqual(screen.maxX - first.frame.maxX, sides - 0.5,
+                                    "A card ends closer than 24 points to the right edge.")
+
+        // At the end of the scroll, the last card ends above the bottom inset.
+        app.swipeUp()
+        app.swipeUp()
+        let last = cards.element(boundBy: cards.count - 1)
+        XCTAssertLessThanOrEqual(last.frame.maxY, screen.maxY - bottom + 0.5,
+                                 "The last card ends closer than 40 points to the bottom edge.")
+    }
+
     @MainActor
     private func keepScreenshot(of app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
