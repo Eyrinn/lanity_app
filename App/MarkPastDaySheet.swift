@@ -12,16 +12,17 @@ import SwiftUI
 /// The sheet opens on the latest past day that is not done, with what remains to its goal as
 /// the amount. A tap on the Day row opens and closes the calendar, and a chosen day closes it.
 /// Save writes one backfill entry for the chosen day and closes the sheet. For a day already
-/// done, Save and the stepper are disabled and the note says so. Cancel and a swipe down close
-/// the sheet and write nothing.
+/// done, Save and the stepper are disabled and the note says so. Every other way to close the
+/// sheet, such as Cancel and a swipe down, writes nothing.
 ///
-/// It is a system sheet as high as its content. Content taller than the screen, as with the
-/// calendar open on a small screen or at the largest text sizes, scrolls under the header.
+/// It is a card as high as its content. Content taller than the screen, as with the calendar
+/// open on a small screen or at the largest text sizes, scrolls under the header.
 struct MarkPastDaySheet: View {
     private let id: Habit.ID
     private let unit: String
     private let today: Day
     private let model: HabitsModel
+    private let insets: PageInsets
 
     @State private var form: PastDayForm
     @State private var isCalendarOpen: Bool
@@ -29,46 +30,37 @@ struct MarkPastDaySheet: View {
     @State private var isSaving = false
     /// Whether the message that the day was not saved is shown.
     @State private var isSaveFailurePresented = false
-    /// The heights of the header and of the content under it, which the sheet takes.
-    @State private var headerHeight: CGFloat = 0
-    @State private var contentHeight: CGFloat = 0
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.clock) private var clock
     @Environment(\.calendarSettings) private var calendarSettings
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - form: The day and the amount the sheet opens with.
     ///   - habit: The habit the amount is recorded for.
     ///   - today: The day the sheet opens on.
     ///   - model: The habits the sheet saves to.
+    ///   - insets: The space between the edges of the screen and the card.
     ///   - isCalendarOpen: Whether the calendar is open when the sheet opens.
-    init(_ form: PastDayForm, for habit: Habit, today: Day, model: HabitsModel, isCalendarOpen: Bool = false) {
+    init(_ form: PastDayForm, for habit: Habit, today: Day, model: HabitsModel, insets: PageInsets,
+         isCalendarOpen: Bool = false) {
         _form = State(initialValue: form)
         _isCalendarOpen = State(initialValue: isCalendarOpen)
         id = habit.id
         unit = habit.unit
         self.today = today
         self.model = model
+        self.insets = insets
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
-            ScrollView(.vertical) {
-                content
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
+        SheetCard(insets: insets) { close in
+            header(close: close)
+        } content: {
+            content
         }
-        .frame(maxHeight: .infinity, alignment: .top)
-        .presentationDetents(contentHeight > 0 ? [.height(headerHeight + contentHeight)] : [.medium])
-        .presentationBackground(Tokens.Theme.bgSheet)
-        .presentationDragIndicator(.hidden)
         // The sheet stays open with what the user entered, so Save can be tapped again.
         .alert("Past day not saved", isPresented: $isSaveFailurePresented) {
             Button("OK", role: .cancel) {}
@@ -79,11 +71,11 @@ struct MarkPastDaySheet: View {
 
     private var text: HistoryText { HistoryText(locale: locale) }
 
-    private var header: some View {
+    private func header(close: @escaping () -> Void) -> some View {
         SheetHeader(
             "\(text.markPastDayTitle)",
-            cancel: HeaderAction("Cancel") { dismiss() },
-            confirm: HeaderAction("Save", isEnabled: !form.isAlreadyDone && !isSaving, action: save)
+            cancel: HeaderAction("Cancel", action: close),
+            confirm: HeaderAction("Save", isEnabled: !form.isAlreadyDone && !isSaving) { save(then: close) }
         )
         .dynamicTypeSize(...DynamicTypeSize.large)
         .padding(.horizontal, Tokens.Dimension.space20)
@@ -106,7 +98,7 @@ struct MarkPastDaySheet: View {
     private var fields: some View {
         VStack(spacing: 0) {
             Button {
-                withAnimation(.snappy) { isCalendarOpen.toggle() }
+                withAnimation(calendarMotion) { isCalendarOpen.toggle() }
             } label: {
                 dayRow
             }
@@ -120,7 +112,7 @@ struct MarkPastDaySheet: View {
             }
             if isCalendarOpen {
                 PastDayCalendar(form: $form) {
-                    withAnimation(.snappy) { isCalendarOpen = false }
+                    withAnimation(calendarMotion) { isCalendarOpen = false }
                 }
             }
             amountRow
@@ -128,6 +120,9 @@ struct MarkPastDaySheet: View {
         .background(Tokens.Theme.bgCanvas)
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Dimension.radius20, style: .continuous))
     }
+
+    /// How the calendar opens and closes: at once with Reduce Motion.
+    private var calendarMotion: Animation? { reduceMotion ? nil : .snappy }
 
     /// The Day row: the chosen day and a chevron, which points down while the calendar is open.
     /// At the accessibility text sizes the glyph, the title and the day stand one under another.
@@ -223,7 +218,7 @@ struct MarkPastDaySheet: View {
 
     // MARK: - Actions
 
-    private func save() {
+    private func save(then close: @escaping () -> Void) {
         guard !form.isAlreadyDone, !isSaving else { return }
         isSaving = true
         let (day, amount) = (form.day, form.amount)
@@ -233,7 +228,7 @@ struct MarkPastDaySheet: View {
                                                 settings: calendarSettings, in: .current)
             isSaving = false
             if saved {
-                dismiss()
+                close()
             } else {
                 isSaveFailurePresented = true
             }

@@ -140,9 +140,8 @@ struct RootView: View {
         case .habits:
             // Habits sets its own insets, so a history pushed over it runs from edge to edge and
             // a swipe from the edge of the screen goes back.
-            HabitsPage(store: habitStore, tab: habitsTab, sides: insets.sides, bottom: insets.bottom,
-                       path: $historyPath, editorLaunch: editorLaunch, historyLaunch: historyLaunch,
-                       pastDayLaunch: pastDayLaunch)
+            HabitsPage(store: habitStore, tab: habitsTab, insets: insets, path: $historyPath,
+                       editorLaunch: editorLaunch, historyLaunch: historyLaunch, pastDayLaunch: pastDayLaunch)
         }
     }
 

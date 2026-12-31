@@ -137,6 +137,62 @@ final class HabitHistoryTests: XCTestCase {
     }
 
     @MainActor
+    func testASwipeDownAndATapOutsideCloseTheSheetAndWriteNothing() throws {
+        let app = launch(tab: "active", now: "2026-12-24", history: 0)
+        let mark = app.buttons["Mark a past day"]
+        let day = app.buttons["Day, Mon, Dec 21"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 10), "The history has no Mark a past day button.")
+
+        mark.tap()
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "The sheet does not open.")
+        XCTAssertFalse(app.buttons["Edit"].exists, "VoiceOver reaches the history behind the sheet.")
+        // The swipe starts on the title and goes down by a third of the screen.
+        swipeDown(from: app.staticTexts["Mark a past day"].firstMatch, by: 280)
+        XCTAssertTrue(day.waitForNonExistence(timeout: 5), "A swipe down on the header does not close the sheet.")
+
+        mark.tap()
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "The sheet does not open again.")
+        // A swipe that starts on a row closes the sheet, and does not tap the row.
+        swipeDown(from: day, by: 280)
+        XCTAssertTrue(day.waitForNonExistence(timeout: 5), "A swipe down on a row does not close the sheet.")
+
+        mark.tap()
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "The sheet does not open again.")
+        swipeDown(from: day, by: 40)
+        XCTAssertTrue(day.isHittable, "A short swipe closes the sheet.")
+        XCTAssertFalse(app.buttons["Next month"].exists, "A swipe that starts on the Day row taps it.")
+        // The top of the screen is the page behind the sheet, where Edit is.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09)).tap()
+        XCTAssertTrue(day.waitForNonExistence(timeout: 5), "A tap outside does not close the sheet.")
+        XCTAssertFalse(app.staticTexts["Edit habit"].exists, "A tap outside the sheet reaches the page behind it.")
+
+        XCTAssertTrue(app.staticTexts["Nothing recorded"].waitForExistence(timeout: 5),
+                      "Closing the sheet wrote an entry.")
+    }
+
+    @MainActor
+    func testATallSheetScrollsAndASwipeDownFromItsTopClosesIt() throws {
+        let app = launch(tab: "active", now: "2026-12-24", history: 0, sheet: "markPastDayPicker",
+                         textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        let friday = app.buttons["Friday, December 18, 2026"]
+        XCTAssertTrue(friday.waitForExistence(timeout: 10), "The calendar is not open.")
+        keepScreenshot(of: app, named: "mark-past-day-largest-text")
+
+        let before = friday.frame.minY
+        friday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        XCTAssertTrue(app.buttons["Cancel"].isHittable, "The header scrolls away with the content.")
+        XCTAssertLessThan(friday.frame.minY, before, "The content of a tall sheet does not scroll.")
+
+        // The first swipe scrolls the content back to its top, and the next one moves the sheet.
+        swipeDown(from: friday, by: 380)
+        XCTAssertTrue(friday.exists, "A swipe down on content scrolled down closes the sheet.")
+        swipeDown(from: app.windows.firstMatch, by: 280)
+        XCTAssertTrue(friday.waitForNonExistence(timeout: 5), "A swipe down from the top does not close the sheet.")
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5), "The history does not come back.")
+    }
+
+    @MainActor
     func testTheCalendarOfAWeekdayHabitOffersNoWeekend() throws {
         // Wake up on time is scheduled from Monday to Friday, from December 10.
         let app = launch(tab: "active", now: "2026-12-24", history: 2, sheet: "markPastDayPicker")
@@ -155,9 +211,11 @@ final class HabitHistoryTests: XCTestCase {
 
     /// Opens the app on Habits with the demo habits in English, with a 24-hour clock, on
     /// `tab`, on the day `now`, with the history of the habit at `history` open when it is given,
-    /// and with `sheet` open when it is given.
+    /// with `sheet` open when it is given, and at the system text size `textSize` when it is
+    /// given.
     @MainActor
-    private func launch(tab: String, now: String, history: Int? = nil, sheet: String? = nil) -> XCUIApplication {
+    private func launch(tab: String, now: String, history: Int? = nil, sheet: String? = nil,
+                        textSize: String? = nil) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-startPage", "habits", "-seed", "demo", "-habitsTab", tab, "-now", now,
@@ -168,8 +226,19 @@ final class HabitHistoryTests: XCTestCase {
         if let sheet {
             app.launchArguments += ["-sheet", sheet]
         }
+        if let textSize {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
+        }
         app.launch()
         return app
+    }
+
+    /// Drags a finger down by `distance` points from the middle of `element`, without a flick.
+    @MainActor
+    private func swipeDown(from element: XCUIElement, by distance: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                    withVelocity: .default, thenHoldForDuration: 0.1)
     }
 
     /// The element VoiceOver reads for the row of the habit `name`: its name and its lines.

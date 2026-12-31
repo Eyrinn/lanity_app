@@ -29,8 +29,7 @@ struct HabitHistoryRoute: Hashable, Sendable {
 struct HabitHistoryPage: View {
     private let id: Habit.ID
     private let model: HabitsModel
-    private let sides: CGFloat
-    private let bottom: CGFloat
+    private let insets: PageInsets
     @State private var editor: HabitEditorTarget?
     /// The sheet that marks a past day, while it is open.
     @State private var pastDay: PastDaySheet?
@@ -46,16 +45,15 @@ struct HabitHistoryPage: View {
     /// - Parameters:
     ///   - id: The habit whose history the page shows.
     ///   - model: The habits the page reads the habit from, and restores it through.
-    ///   - sides: The space between the edges of the screen and the content.
-    ///   - bottom: The space the end of the list keeps above the bottom edge of the screen.
+    ///   - insets: The space between the edges of the screen and the content, which the end of
+    ///     the list keeps at the bottom. The sheet that marks a past day keeps it too.
     ///   - pastDayLaunch: The sheet that marks a past day, to open over the page, from a Debug
     ///     launch argument. The page sets it to nil once it has read it.
-    init(_ id: Habit.ID, model: HabitsModel, sides: CGFloat, bottom: CGFloat,
+    init(_ id: Habit.ID, model: HabitsModel, insets: PageInsets,
          pastDayLaunch: Binding<PastDayLaunch?> = .constant(nil)) {
         self.id = id
         self.model = model
-        self.sides = sides
-        self.bottom = bottom
+        self.insets = insets
         _pastDayLaunch = pastDayLaunch
     }
 
@@ -75,10 +73,10 @@ struct HabitHistoryPage: View {
             if isMissing { dismiss() }
         }
         .sheet(item: $editor) { target in
-            HabitEditor(target, model: model, today: today, sides: sides)
+            HabitEditor(target, model: model, today: today, sides: insets.sides)
         }
-        .sheet(item: $pastDay) { sheet in
-            MarkPastDaySheet(sheet.form, for: sheet.habit, today: sheet.today, model: model,
+        .sheetCard(item: $pastDay) { sheet in
+            MarkPastDaySheet(sheet.form, for: sheet.habit, today: sheet.today, model: model, insets: insets,
                              isCalendarOpen: sheet.isCalendarOpen)
         }
         .task {
@@ -112,7 +110,7 @@ struct HabitHistoryPage: View {
             confirm: snapshot.habit.isArchived ? nil : HeaderAction("Edit") { editor = .edit(snapshot) }
         )
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .padding(.horizontal, sides)
+        .padding(.horizontal, insets.sides)
     }
 
     // MARK: - The content
@@ -144,9 +142,9 @@ struct HabitHistoryPage: View {
                             now: clock.now)
                 }
             }
-            .padding(.horizontal, sides)
+            .padding(.horizontal, insets.sides)
         }
-        .contentMargins(.bottom, bottom, for: .scrollContent)
+        .contentMargins(.bottom, insets.bottom, for: .scrollContent)
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .bottom)
     }
@@ -175,7 +173,9 @@ struct HabitHistoryPage: View {
         let hasDay = PastDayForm.hasDay(in: snapshot.history, today: today)
         return Button {
             guard let form = PastDayForm(history: snapshot.history, today: today) else { return }
-            pastDay = PastDaySheet(habit: snapshot.habit, form: form, today: today)
+            withoutAnimation {
+                pastDay = PastDaySheet(habit: snapshot.habit, form: form, today: today)
+            }
         } label: {
             Label {
                 Text("Mark a past day", comment: "The button in a habit's history that records a value for a past day.")
@@ -203,8 +203,10 @@ struct HabitHistoryPage: View {
         if let day = launch.day {
             form.choose(day)
         }
-        pastDay = PastDaySheet(habit: snapshot.habit, form: form, today: today,
-                               isCalendarOpen: launch.isCalendarOpen)
+        withoutAnimation {
+            pastDay = PastDaySheet(habit: snapshot.habit, form: form, today: today,
+                                   isCalendarOpen: launch.isCalendarOpen)
+        }
     }
 }
 

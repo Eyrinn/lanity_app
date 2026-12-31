@@ -39,8 +39,7 @@ struct HabitsPage: View {
     /// The histories pushed over the page when the caller does not follow them.
     @State private var ownPath: [HabitHistoryRoute] = []
     private let path: Binding<[HabitHistoryRoute]>?
-    private let sides: CGFloat
-    private let bottom: CGFloat
+    private let insets: PageInsets
 
     @Environment(\.calendarSettings) private var calendarSettings
     @Environment(\.clock) private var clock
@@ -49,9 +48,8 @@ struct HabitsPage: View {
     /// - Parameters:
     ///   - store: The habits on the device. With no store, the page lists no habits.
     ///   - tab: The tab the page opens on.
-    ///   - sides: The space between the edges of the screen and the page's content, the
-    ///     history's and the habit editor's.
-    ///   - bottom: The space between the bottom edge of the screen and the page's content.
+    ///   - insets: The space between the edges of the screen and the content of the page, of a
+    ///     history and of the sheets over them.
     ///   - path: The histories pushed over the page, for a caller that follows them. With none,
     ///     the page keeps them itself.
     ///   - editorLaunch: The habit editor to open once the habits are loaded, from a Debug
@@ -61,14 +59,13 @@ struct HabitsPage: View {
     ///     opens on.
     ///   - pastDayLaunch: The sheet that marks a past day, to open over that history, from a
     ///     Debug launch argument.
-    init(store: (any HabitStoring)?, tab: HabitsTab = .active, sides: CGFloat = Tokens.Dimension.space24,
-         bottom: CGFloat = 0, path: Binding<[HabitHistoryRoute]>? = nil,
+    init(store: (any HabitStoring)?, tab: HabitsTab = .active,
+         insets: PageInsets = PageInsets(safeArea: EdgeInsets()), path: Binding<[HabitHistoryRoute]>? = nil,
          editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil,
          pastDayLaunch: PastDayLaunch? = nil) {
         _model = State(initialValue: HabitsModel(store: store))
         _tab = State(initialValue: tab)
-        self.sides = sides
-        self.bottom = bottom
+        self.insets = insets
         self.path = path
         _pendingEditor = State(initialValue: editorLaunch)
         _pendingHistory = State(initialValue: historyLaunch)
@@ -84,8 +81,8 @@ struct HabitsPage: View {
                     list
                 }
             }
-            .padding(.horizontal, sides)
-            .padding(.bottom, bottom)
+            .padding(.horizontal, insets.sides)
+            .padding(.bottom, insets.bottom)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // The bottom inset already keeps clear of the Home indicator, so the safe area the
             // navigation stack adds is not added again.
@@ -93,8 +90,7 @@ struct HabitsPage: View {
             .containerBackground(Tokens.Theme.bgCanvas, for: .navigation)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HabitHistoryRoute.self) { route in
-                HabitHistoryPage(route.id, model: model, sides: sides, bottom: bottom,
-                                 pastDayLaunch: $pendingPastDay)
+                HabitHistoryPage(route.id, model: model, insets: insets, pastDayLaunch: $pendingPastDay)
             }
         }
         .task { await model.follow() }
@@ -107,7 +103,7 @@ struct HabitsPage: View {
             openPendingHistory()
         }
         .sheet(item: $editor) { sheet in
-            HabitEditor(sheet.target, model: model, today: today, sides: sides,
+            HabitEditor(sheet.target, model: model, today: today, sides: insets.sides,
                         scrollTo: sheet.scrollTo, confirmsDelete: sheet.confirmsDelete)
         }
     }
