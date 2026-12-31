@@ -150,7 +150,8 @@ final class HabitEditorTests: XCTestCase {
         dialog.buttons["Delete habit"].tap()
 
         XCTAssertTrue(app.buttons["Active · 6"].waitForExistence(timeout: 5), "The Active tab does not count 6 habits.")
-        XCTAssertFalse(row(named: "Teeth 2×", in: app).exists, "Teeth 2× is still on Habits.")
+        // The tab counts one habit less at once, while the row is still leaving the list.
+        XCTAssertTrue(row(named: "Teeth 2×", in: app).waitForNonExistence(timeout: 5), "Teeth 2× is still on Habits.")
     }
 
     @MainActor
