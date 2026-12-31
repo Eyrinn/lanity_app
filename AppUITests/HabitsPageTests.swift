@@ -55,22 +55,20 @@ final class HabitsPageTests: XCTestCase {
         XCTAssertLessThan(first.frame.minY, third.frame.minY, "Teeth 2× is not above Wake up on time.")
 
         // A long press on the row lifts it, and the drag puts it above the first row. Right
-        // after launch the list can still be settling, and then the press does not lift the
-        // row and nothing moves. So the gesture is tried again, up to three times in all, from
-        // where the rows are at that moment; a reorder that never happens still fails below.
+        // after launch the list can still be settling, and a press then does not lift the row.
+        // So the test waits until the row can be touched and stays where it is, and then
+        // presses once: a press that the list ignores still fails below.
+        XCTAssertTrue(third.waitUntilSettled(timeout: 10), "The Wake up on time row does not settle.")
         let window = app.windows.firstMatch
-        XCTAssertTrue(third.waitForHittable(timeout: 5), "The Wake up on time row cannot be touched.")
-        for _ in 1...3 where third.frame.minY > first.frame.minY {
-            let origin = window.coordinate(withNormalizedOffset: .zero)
-            let x = third.frame.midX
-            let start = origin.withOffset(CGVector(dx: x, dy: third.frame.midY))
-            let end = origin.withOffset(CGVector(dx: x, dy: first.frame.minY))
-            start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let x = third.frame.midX
+        let start = origin.withOffset(CGVector(dx: x, dy: third.frame.midY))
+        let end = origin.withOffset(CGVector(dx: x, dy: first.frame.minY))
+        start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
 
-            let deadline = Date().addingTimeInterval(5)
-            while third.frame.minY > first.frame.minY, Date() < deadline {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-            }
+        let deadline = Date().addingTimeInterval(5)
+        while third.frame.minY > first.frame.minY, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
         XCTAssertLessThan(third.frame.minY, first.frame.minY,
                           "Wake up on time did not move above Teeth 2× after a long press and a drag.")
@@ -148,13 +146,23 @@ final class HabitsPageTests: XCTestCase {
 }
 
 private extension XCUIElement {
-    /// Waits until the element can be touched, or until `timeout` seconds pass.
+    /// Waits until the element can be touched and its frame has not moved for one second, or
+    /// until `timeout` seconds pass.
     @MainActor
-    func waitForHittable(timeout: TimeInterval) -> Bool {
+    func waitUntilSettled(timeout: TimeInterval) -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
-        while !isHittable, Date() < deadline {
+        var frame = CGRect.null
+        var stillSince = Date()
+        while Date() < deadline {
+            let now = isHittable ? self.frame : CGRect.null
+            if now.isNull || now != frame {
+                frame = now
+                stillSince = Date()
+            } else if Date().timeIntervalSince(stillSince) >= 1 {
+                return true
+            }
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        return isHittable
+        return false
     }
 }
