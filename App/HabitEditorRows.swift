@@ -123,7 +123,7 @@ struct TextStepper: View {
                 .contentShape(Rectangle())
                 .padding(-(TouchTarget.minimum - 32) / 2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ActionButtonStyle())
         .disabled(!isEnabled)
         .accessibilityLabel(label)
     }
