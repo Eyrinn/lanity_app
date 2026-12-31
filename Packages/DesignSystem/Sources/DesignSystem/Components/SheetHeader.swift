@@ -104,11 +104,21 @@ struct HeaderActionButton: View {
                     )
                     .minimumHitArea()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ActionButtonStyle())
             .disabled(!action.isEnabled)
         } else {
             Color.clear.frame(width: 0, height: 0)
         }
+    }
+}
+
+/// A button drawn as its label is, and fainter while it is pressed. The plain style looks the
+/// same, but it also fades a disabled button, which would make the disabled colour that the
+/// label takes lighter than it is.
+struct ActionButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 

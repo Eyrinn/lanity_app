@@ -122,7 +122,7 @@ private struct StepButton: View {
                 .background(isEnabled ? Tokens.Theme.controlSelected : .clear, in: Circle())
                 .minimumHitArea()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ActionButtonStyle())
         .disabled(!isEnabled)
         .accessibilityLabel(label)
     }
