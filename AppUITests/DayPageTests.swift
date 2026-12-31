@@ -46,13 +46,19 @@ final class DayPageTests: XCTestCase {
     /// The page keeps 24 points from each side of the screen, as the other pages do on a phone
     /// with a Home indicator, and the end of its content stays at least 40 points above the
     /// bottom edge, clear of the Home indicator.
+    ///
+    /// The test runs at the largest accessibility text size. There the demo page is taller than
+    /// the screen, so at the end of the scroll only the bottom inset keeps the last card off
+    /// the bottom edge.
     @MainActor
     func testThePageKeepsItsInsetsFromTheEdgesOfTheScreen() throws {
         continueAfterFailure = false
         XCUIDevice.shared.appearance = .light
         let app = XCUIApplication()
         app.launchArguments = ["-seed", "demo", "-now", "2026-12-24",
-                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-UIPreferredContentSizeCategoryName",
+                               "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
 
         let summary = app.staticTexts["Done today: 3 of 6"]
@@ -71,10 +77,19 @@ final class DayPageTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(screen.maxX - first.frame.maxX, sides - 0.5,
                                     "A card ends closer than 24 points to the right edge.")
 
-        // At the end of the scroll, the last card ends above the bottom inset.
-        app.swipeUp()
-        app.swipeUp()
+        // The last card starts below the screen, so the page has to scroll to show it.
         let last = cards.element(boundBy: cards.count - 1)
+        XCTAssertGreaterThan(last.frame.maxY, screen.maxY,
+                             "The page fits on the screen, so it cannot show the bottom inset.")
+
+        // Swipe up until the last card stops moving: that is the end of the scroll.
+        var lastEnd = last.frame.maxY
+        for _ in 0..<12 {
+            app.swipeUp()
+            let end = last.frame.maxY
+            if abs(end - lastEnd) < 0.5 { break }
+            lastEnd = end
+        }
         XCTAssertLessThanOrEqual(last.frame.maxY, screen.maxY - bottom + 0.5,
                                  "The last card ends closer than 40 points to the bottom edge.")
     }
