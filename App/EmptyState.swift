@@ -15,6 +15,7 @@ struct EmptyState<Action: View>: View {
     private let title: LocalizedStringKey
     private let message: LocalizedStringKey
     private let action: Action?
+    private var followsDayTypography = false
 
     /// - Parameters:
     ///   - emoji: The emoji on the tile.
@@ -36,11 +37,11 @@ struct EmptyState<Action: View>: View {
             EmojiTile(emoji, size: .large, tone: tone)
                 .dynamicTypeSize(.large)
             Text(title)
-                .typography(Tokens.Typography.displayCard)
+                .dayTypography(Tokens.Typography.displayCard, isEnabled: followsDayTypography)
                 .foregroundStyle(Tokens.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(message)
-                .typography(Tokens.Typography.iOSSubheadline)
+                .dayTypography(Tokens.Typography.iOSSubheadline, isEnabled: followsDayTypography)
                 .foregroundStyle(Tokens.Theme.textSecondary)
             if let action {
                 action
@@ -52,6 +53,14 @@ struct EmptyState<Action: View>: View {
         .padding(.vertical, Tokens.Dimension.space32)
         .padding(.horizontal, Tokens.Dimension.space24)
         .frame(maxWidth: .infinity)
+    }
+
+    /// The same empty state with its title and note drawn as the Day page draws its text: at
+    /// the accessibility text sizes, the lines are as far apart as the system font draws them.
+    func dayTypography() -> Self {
+        var copy = self
+        copy.followsDayTypography = true
+        return copy
     }
 }
 

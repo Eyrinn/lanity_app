@@ -10,17 +10,23 @@ extension View {
     /// except at the accessibility text sizes. There the design draws the lines as far apart
     /// as the system font draws them, not at the style's ratio of the font size, so the text
     /// keeps the font's own line height.
-    func dayTypography(_ token: TypographyToken) -> some View {
-        modifier(DayTypographyModifier(token: token))
+    ///
+    /// - Parameters:
+    ///   - token: The text style.
+    ///   - isEnabled: Whether to keep the font's own line height at the accessibility text
+    ///     sizes. When it is false, this is `typography(_:)` at every text size.
+    func dayTypography(_ token: TypographyToken, isEnabled: Bool = true) -> some View {
+        modifier(DayTypographyModifier(token: token, isEnabled: isEnabled))
     }
 }
 
 private struct DayTypographyModifier: ViewModifier {
     let token: TypographyToken
+    let isEnabled: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func body(content: Content) -> some View {
-        content.typography(dynamicTypeSize.isAccessibilitySize ? token.withFontLineHeight : token)
+        content.typography(isEnabled && dynamicTypeSize.isAccessibilitySize ? token.withFontLineHeight : token)
     }
 }
 

@@ -176,12 +176,14 @@ struct DayPage: View {
                 title: "A free day",
                 message: "None of your habits is planned for \(text.weekday(of: today)). Change a habit’s days on Habits."
             )
+            .dayTypography()
         } else {
             EmptyState(
                 "🌱",
                 title: "Welcome to Lanity",
                 message: "Swipe sideways to move between pages: Habits is to the right, More to the left. Your habits show up here on the days they are planned."
             )
+            .dayTypography()
         }
     }
 
