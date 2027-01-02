@@ -45,7 +45,8 @@ struct LanityApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(startPage: launch.startPage, sheet: launch.sheet, habitsTab: launch.habitsTab,
-                     editorLaunch: launch.editorLaunch, historyLaunch: launch.history)
+                     editorLaunch: launch.editorLaunch, historyLaunch: launch.historyLaunch,
+                     pastDayLaunch: launch.pastDayLaunch)
                 .environment(\.habitStore, store)
                 .environment(\.clock, clock)
                 .environment(settings)

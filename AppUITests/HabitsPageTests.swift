@@ -60,7 +60,10 @@ final class HabitsPageTests: XCTestCase {
         let x = third.frame.midX
         let start = origin.withOffset(CGVector(dx: x, dy: third.frame.midY))
         let end = origin.withOffset(CGVector(dx: x, dy: first.frame.minY))
-        start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        // The finger rests on the first row before it lifts. The list opens a place there a moment
+        // after the finger comes, and later on a slow machine. A finger that lifts before that
+        // drops the row in the place that is open then: the second one, or the row's own.
+        start.press(forDuration: 1.0, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 2.0)
 
         let deadline = Date().addingTimeInterval(5)
         while third.frame.minY > first.frame.minY, Date() < deadline {

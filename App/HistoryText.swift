@@ -5,7 +5,8 @@
 import Core
 import Foundation
 
-/// How a habit's history page writes its days, its entries and its progress.
+/// How a habit's history page writes its days, its entries and its progress, and how the sheet
+/// that marks a past day writes its title, its calendar and its notes.
 ///
 /// Each text is in the language of `bundle`. Numbers, day and month names, dates and times
 /// follow `locale`, and times are read in `timeZone`. A time takes the locale's clock, 12-hour
@@ -94,6 +95,60 @@ struct HistoryText {
         let time = time(of: moment)
         return String(localized: "Entered \(date) at \(time)", bundle: bundle, locale: locale,
                       comment: "When a backfilled entry was written, such as \"Entered Wed, Dec 23 at 08:15\".")
+    }
+
+    // MARK: - Marking a past day
+
+    /// The title of the sheet that marks a past day. It has a key of its own, because the button
+    /// that opens the sheet reads the same in English and longer in Ukrainian, where the title
+    /// has little room between Cancel and Save.
+    var markPastDayTitle: String {
+        String(localized: "markPastDay.title", defaultValue: "Mark a past day", bundle: bundle, locale: locale,
+               comment: "The title of the sheet that records a value for a past day. Keep it short: it stands between Cancel and Save.")
+    }
+
+    /// The title of the calendar's month, such as "December 2026".
+    func monthTitle(_ month: Month) -> String {
+        capitalized(Self.noon(of: month.firstDay).formatted(dayStyle.month(.wide).year()))
+    }
+
+    /// The full date of a day, such as "Monday, December 21, 2026", which VoiceOver reads for a
+    /// day of the calendar.
+    func spokenDay(_ day: Day) -> String {
+        Self.noon(of: day).formatted(dayStyle.weekday(.wide).month(.wide).day().year())
+    }
+
+    /// The note on an amount for `day`, such as "Counts toward the goal that was in force on
+    /// Mon, Dec 21 (2 times). The entry keeps the date and time you enter it."
+    func markNote(for day: Day, today: Day, dailyGoal: Int, unit: String) -> String {
+        let date = dayTitle(day, today: today)
+        let goal = summary.amount(dailyGoal, unit: unit)
+        return String(localized: "Counts toward the goal that was in force on \(date) (\(goal)). The entry keeps the date and time you enter it.",
+                      bundle: bundle, locale: locale,
+                      comment: "The note in the sheet that records a past day. The values are the chosen day, such as \"Mon, Dec 21\", and its daily goal, such as \"2 times\".")
+    }
+
+    /// The note on a day that is already done, such as "Already done: Tue, Dec 22 has 2 of 2
+    /// times. Pick another day to add a step."
+    func alreadyDoneNote(for day: Day, today: Day, value: Int, dailyGoal: Int, unit: String) -> String {
+        let date = dayTitle(day, today: today)
+        let total = spokenTotal(value, of: dailyGoal, unit: unit, isDone: false)
+        return String(localized: "Already done: \(date) has \(total). Pick another day to add a step.",
+                      bundle: bundle, locale: locale,
+                      comment: "The note in the sheet that records a past day, for a day already done. The values are the day, such as \"Tue, Dec 22\", and its value of the goal, such as \"2 of 2 times\".")
+    }
+
+    /// The legend under the calendar: what a dot means, and which days cannot be marked.
+    ///
+    /// - Parameter hasClosedPastDay: Whether the month shown has a day before today that cannot
+    ///   be chosen.
+    func calendarLegend(hasClosedPastDay: Bool) -> String {
+        if hasClosedPastDay {
+            return String(localized: "Done. Grey days can’t be marked.", bundle: bundle, locale: locale,
+                          comment: "The legend under the calendar of past days, after a dot that marks a done day. Days that cannot be chosen are grey.")
+        }
+        return String(localized: "Done. Days from today on can’t be marked.", bundle: bundle, locale: locale,
+                      comment: "The legend under the calendar of past days, after a dot that marks a done day, when only today and later days cannot be chosen.")
     }
 
     // MARK: - Formats

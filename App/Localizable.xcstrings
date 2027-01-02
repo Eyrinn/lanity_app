@@ -626,6 +626,28 @@
         }
       }
     },
+    "Already done: %@ has %@. Pick another day to add a step." : {
+      "comment" : "The note in the sheet that records a past day, for a day already done. The values are the day, such as \"Tue, Dec 22\", and its value of the goal, such as \"2 of 2 times\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже виконано: %1$@ — %2$@. Виберіть інший день, щоб додати крок."
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "comment" : "The row of the sheet that records a past day with the amount to record.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кількість"
+          }
+        }
+      }
+    },
     "An open-source app for organizing everyday life. This first version is a habit tracker. Everything stays on this iPhone: no account, no sync, no ads." : {
       "comment" : "What the app is, in the About Lanity dialog.",
       "localizations" : {
@@ -737,7 +759,7 @@
       }
     },
     "Cancel" : {
-      "comment" : "The button that closes the delete confirmation and keeps the habit.",
+      "comment" : "The button that closes the delete confirmation and keeps the habit, or closes the sheet that records a past day without saving.",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -780,6 +802,17 @@
         }
       }
     },
+    "Closes the calendar." : {
+      "comment" : "What VoiceOver adds for the Day row while its calendar is open.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закриває календар."
+          }
+        }
+      }
+    },
     "Closes the wheel." : {
       "comment" : "What VoiceOver adds for the Step per tap row while its wheel is open.",
       "localizations" : {
@@ -798,6 +831,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виправлено"
+          }
+        }
+      }
+    },
+    "Counts toward the goal that was in force on %@ (%@). The entry keeps the date and time you enter it." : {
+      "comment" : "The note in the sheet that records a past day. The values are the chosen day, such as \"Mon, Dec 21\", and its daily goal, such as \"2 times\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараховується до мети того дня: %1$@ (%2$@). Запис зберігає дату й час, коли ви його вносите."
           }
         }
       }
@@ -836,7 +880,7 @@
       }
     },
     "Day" : {
-      "comment" : "The name of the page that shows today's habits.",
+      "comment" : "The name of the page that shows today's habits, and the row of the sheet that records a past day with the chosen day.",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -930,6 +974,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виконане опускається вниз"
+          }
+        }
+      }
+    },
+    "Done. Days from today on can’t be marked." : {
+      "comment" : "The legend under the calendar of past days, after a dot that marks a done day, when only today and later days cannot be chosen.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконано. Дні від сьогодні позначити не можна."
+          }
+        }
+      }
+    },
+    "Done. Grey days can’t be marked." : {
+      "comment" : "The legend under the calendar of past days, after a dot that marks a done day. Days that cannot be chosen are grey.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконано. Сірі дні позначити не можна."
           }
         }
       }
@@ -1297,6 +1363,17 @@
         }
       }
     },
+    "Next month" : {
+      "comment" : "What VoiceOver reads for the button that shows the month after in a calendar.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступний місяць"
+          }
+        }
+      }
+    },
     "No sweets" : {
       "comment" : "A demo habit's name.",
       "localizations" : {
@@ -1331,7 +1408,7 @@
       }
     },
     "OK" : {
-      "comment" : "The button that closes the message that the habit was not saved.",
+      "comment" : "The button that closes the message that the habit or the past day was not saved.",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -1374,6 +1451,17 @@
         }
       }
     },
+    "Opens a calendar to choose the day." : {
+      "comment" : "What VoiceOver adds for the Day row while its calendar is closed.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває календар, щоб вибрати день."
+          }
+        }
+      }
+    },
     "Opens a wheel to choose the amount." : {
       "comment" : "What VoiceOver adds for the Step per tap row while its wheel is closed.",
       "localizations" : {
@@ -1407,6 +1495,17 @@
         }
       }
     },
+    "Past day not saved" : {
+      "comment" : "The title of the message shown when an amount for a past day could not be saved.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис не збережено"
+          }
+        }
+      }
+    },
     "Preset units follow the amount: 1 time, 2 times." : {
       "comment" : "The note under the preset units on the Unit page.",
       "localizations" : {
@@ -1414,6 +1513,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готові одиниці узгоджуються з кількістю: 1 раз, 2 рази."
+          }
+        }
+      }
+    },
+    "Previous month" : {
+      "comment" : "What VoiceOver reads for the button that shows the month before in a calendar.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередній місяць"
           }
         }
       }
@@ -1463,7 +1573,7 @@
       }
     },
     "Save" : {
-      "comment" : "The action that saves the habit and closes the habit editor.",
+      "comment" : "The action that saves the habit and closes the habit editor, and that records a past day and closes its sheet.",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -1889,7 +1999,7 @@
       }
     },
     "Your changes are still here. Tap Save to try again." : {
-      "comment" : "The message the habit editor shows when the habit could not be saved.",
+      "comment" : "The message shown when the habit editor or the sheet that records a past day could not save.",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -1932,6 +2042,17 @@
         }
       }
     },
+    "done" : {
+      "comment" : "What VoiceOver adds for a done day in the calendar of past days.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "виконано"
+          }
+        }
+      }
+    },
     "glasses" : {
       "comment" : "The name of the preset unit glasses, for any amount, as the habit editor lists it.",
       "localizations" : {
@@ -1950,6 +2071,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "години"
+          }
+        }
+      }
+    },
+    "markPastDay.title" : {
+      "comment" : "The title of the sheet that records a value for a past day. Keep it short: it stands between Cancel and Save.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark a past day"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інший день"
           }
         }
       }
@@ -1983,6 +2121,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "сторінки"
+          }
+        }
+      }
+    },
+    "shown on this entry" : {
+      "comment" : "The note after the Backfilled badge in the sheet that records a past day: the entry will show that badge.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "буде на цьому записі"
           }
         }
       }

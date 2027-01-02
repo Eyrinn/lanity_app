@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Core
 import Foundation
 
 /// The configuration the app was built in.
@@ -37,6 +38,10 @@ enum BuildConfiguration: Sendable {
 /// - `-sheet editHabit:<index>`: the habit editor for the active habit at `<index>`, counted
 ///   from 0 in the order of the Active tab. `deleteHabit:<index>` also opens the delete
 ///   confirmation over it.
+/// - `-sheet markPastDay|markPastDayPicker`: the sheet that marks a past day, open over the
+///   history `-history` names, or over the history of the first habit without it.
+///   `markPastDayPicker` also opens the sheet's calendar.
+/// - `-pastDay <yyyy-MM-dd>`: the day that sheet opens on, when it is a day that can be marked.
 /// - `-editorScroll schedule|manage`: the part of the habit editor scrolled to the top when it
 ///   opens.
 /// - `-habitsTab active|archived`: the tab the Habits page opens on.
@@ -65,6 +70,9 @@ struct LaunchOptions: Equatable, Sendable {
         case editHabit(Int)
         /// The editor of the active habit at this index, with the delete confirmation open.
         case deleteHabit(Int)
+        case markPastDay
+        /// The sheet that marks a past day, with its calendar open.
+        case markPastDayPicker
 
         /// The sheet an argument names, such as `about` or `editHabit:2`, or nil for an
         /// argument it does not know.
@@ -74,6 +82,8 @@ struct LaunchOptions: Equatable, Sendable {
             case "howToUse": self = .howToUse
             case "about": self = .about
             case "newHabit": self = .newHabit
+            case "markPastDay": self = .markPastDay
+            case "markPastDayPicker": self = .markPastDayPicker
             default:
                 let parts = argument.split(separator: ":", omittingEmptySubsequences: false)
                 guard parts.count == 2, let index = Int(parts[1]), index >= 0 else { return nil }
@@ -116,6 +126,8 @@ struct LaunchOptions: Equatable, Sendable {
     var habitsTab: HabitsTab = .active
     /// The habit whose history is open at launch, counted from 0 in the order of `habitsTab`.
     var history: Int?
+    /// The day the sheet that marks a past day opens on.
+    var pastDay: Day?
 
     /// The standard start: Day, the device's clock and database, no sheet, and the Active tab
     /// on Habits.
@@ -133,11 +145,27 @@ struct LaunchOptions: Equatable, Sendable {
         editorScroll = values["-editorScroll"].flatMap(HabitEditorSection.init(rawValue:))
         habitsTab = values["-habitsTab"].flatMap(HabitsTab.init(rawValue:)) ?? .active
         history = values["-history"].flatMap(Int.init).flatMap { $0 >= 0 ? $0 : nil }
+        pastDay = values["-pastDay"].flatMap(Self.day)
     }
 
     /// The habit editor a Debug launch opens over Habits, with the part it scrolls to.
     var editorLaunch: HabitEditorLaunch.Request? {
         sheet?.editor.map { HabitEditorLaunch.Request(editor: $0, scrollTo: editorScroll) }
+    }
+
+    /// The sheet that marks a past day a Debug launch opens over a history.
+    var pastDayLaunch: PastDayLaunch? {
+        switch sheet {
+        case .markPastDay: PastDayLaunch(day: pastDay, isCalendarOpen: false)
+        case .markPastDayPicker: PastDayLaunch(day: pastDay, isCalendarOpen: true)
+        default: nil
+        }
+    }
+
+    /// The habit whose history is open at launch: the one `-history` names, or the first one for
+    /// a sheet that marks a past day.
+    var historyLaunch: Int? {
+        history ?? (pastDayLaunch == nil ? nil : 0)
     }
 
     /// The options of this launch.
@@ -152,6 +180,12 @@ struct LaunchOptions: Equatable, Sendable {
             values[name] = value
         }
         return values
+    }
+
+    /// A date alone in ISO 8601, such as `2026-12-22`.
+    private static func day(_ text: String) -> Day? {
+        guard let date = try? Date(text, strategy: .iso8601.year().month().day()) else { return nil }
+        return CalendarSettings(firstWeekday: .monday).day(of: date, in: .gmt)
     }
 
     /// A moment in ISO 8601: a date and a time with a time zone, or a date alone.
@@ -174,6 +208,14 @@ struct LaunchOptions: Equatable, Sendable {
         local.timeZone = .current
         return local.date(from: components)
     }
+}
+
+/// The sheet that marks a past day a Debug launch opens over a habit's history.
+struct PastDayLaunch: Equatable, Sendable {
+    /// The day the sheet opens on, or nil for the day it chooses itself.
+    let day: Day?
+    /// Whether the sheet's calendar is open.
+    let isCalendarOpen: Bool
 }
 
 /// The habit editor a Debug launch opens over Habits.

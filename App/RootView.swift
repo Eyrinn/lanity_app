@@ -31,6 +31,9 @@ struct RootView: View {
     private let editorLaunch: HabitEditorLaunch.Request?
     /// The habit whose history is open over Habits at launch, from a Debug launch argument.
     private let historyLaunch: Int?
+    /// The sheet that marks a past day, open over that history at launch, from a Debug launch
+    /// argument.
+    private let pastDayLaunch: PastDayLaunch?
 
     @Environment(AppSettings.self) private var settings
     @Environment(PageRequest.self) private var pageRequest: PageRequest?
@@ -45,12 +48,15 @@ struct RootView: View {
     ///   - editorLaunch: The habit editor open over Habits at launch.
     ///   - historyLaunch: The habit whose history is open over Habits at launch: its index,
     ///     counted from 0 in the order of `habitsTab`.
+    ///   - pastDayLaunch: The sheet that marks a past day, open over that history at launch.
     init(startPage: Page = .start, sheet: LaunchOptions.Sheet? = nil, habitsTab: HabitsTab = .active,
-         editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil) {
+         editorLaunch: HabitEditorLaunch.Request? = nil, historyLaunch: Int? = nil,
+         pastDayLaunch: PastDayLaunch? = nil) {
         _page = State(initialValue: startPage)
         self.habitsTab = habitsTab
         self.editorLaunch = editorLaunch
         self.historyLaunch = historyLaunch
+        self.pastDayLaunch = pastDayLaunch
         _isSettingsPresented = State(initialValue: sheet?.isSettings ?? false)
         _launchDialog = State(initialValue: sheet?.dialog)
     }
@@ -134,8 +140,8 @@ struct RootView: View {
         case .habits:
             // Habits sets its own insets, so a history pushed over it runs from edge to edge and
             // a swipe from the edge of the screen goes back.
-            HabitsPage(store: habitStore, tab: habitsTab, sides: insets.sides, bottom: insets.bottom,
-                       path: $historyPath, editorLaunch: editorLaunch, historyLaunch: historyLaunch)
+            HabitsPage(store: habitStore, tab: habitsTab, insets: insets, path: $historyPath,
+                       editorLaunch: editorLaunch, historyLaunch: historyLaunch, pastDayLaunch: pastDayLaunch)
         }
     }
 

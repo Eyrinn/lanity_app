@@ -9,11 +9,13 @@ import OSLog
 
 /// The habits the Habits page lists, as the habit store holds them, and the changes the page
 /// and its habit editor make to them: a new order of the active habits, an archived habit
-/// restored, and a habit created, changed, archived or deleted.
+/// restored, a habit created, changed, archived or deleted, and an amount recorded for a past
+/// day.
 ///
 /// The model follows the store: it shows the habits the store reported last. A new order, a
 /// restored habit, an archived habit and a deleted habit show at once, and the store's next
-/// report confirms them. A created or changed habit shows only with the store's next report.
+/// report confirms them. A created or changed habit, and an amount recorded for a past day, show
+/// only with the store's next report.
 /// When the store refuses a change, the model shows the habits as the store holds them again.
 @MainActor
 @Observable
@@ -118,6 +120,21 @@ final class HabitsModel {
             let id = snapshot.id
             return await attempt { try await $0.updateHabit(id, to: draft, on: day) }
         }
+    }
+
+    /// Records `amount` for the past day `day` of the habit `id`, as a backfill entry written at
+    /// `moment`. The amount is added to what the day already has. The store refuses a day that
+    /// is not before the day `moment` counts for under `settings`, a day the habit was not
+    /// scheduled on, and an amount that takes the day past its goal.
+    ///
+    /// - Returns: Whether the entry was saved. It is false when there is no such habit, no store,
+    ///   or the store refuses the entry, so the sheet can stay open with what the user entered.
+    func markPastDay(_ day: Day, of id: Habit.ID, adding amount: Int, at moment: Date,
+                     settings: CalendarSettings, in timeZone: TimeZone) async -> Bool {
+        guard let snapshot = snapshot(for: id) else { return false }
+        let today = settings.day(of: moment, in: timeZone)
+        let value = snapshot.history.storedValue(on: day) + amount
+        return await attempt { try await $0.backfillDay(day, for: id, to: value, today: today, at: moment) }
     }
 
     /// Archives the active habit `id` at `moment`: it moves from the active habits to the top of
