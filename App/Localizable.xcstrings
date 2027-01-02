@@ -582,6 +582,17 @@
         }
       }
     },
+    "A free day" : {
+      "comment" : "The title of Day when active habits exist but none is scheduled today.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вільний день"
+          }
+        }
+      }
+    },
     "About Lanity" : {
       "comment" : "The settings row that opens the dialog about the app, and the title of that dialog.",
       "localizations" : {
@@ -622,6 +633,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додайте першу звичку"
+          }
+        }
+      }
+    },
+    "Adds one step." : {
+      "comment" : "What VoiceOver says a Day card does when it is activated.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додає один крок."
+          }
+        }
+      }
+    },
+    "All done for today" : {
+      "comment" : "The title of the banner on Day once every habit scheduled today is done.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сьогодні все виконано"
           }
         }
       }
@@ -846,6 +879,40 @@
         }
       }
     },
+    "Day unit hours" : {
+      "comment" : "The unit hours on a Day card, short and without the number, such as in \"1 / 2 h\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "h"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "год"
+          }
+        }
+      }
+    },
+    "Day unit minutes" : {
+      "comment" : "The unit minutes on a Day card, short and without the number, such as in \"10 / 30 min\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "хв"
+          }
+        }
+      }
+    },
     "Days" : {
       "comment" : "The habit editor's row for the weekdays a habit is scheduled on.",
       "localizations" : {
@@ -934,6 +1001,40 @@
         }
       }
     },
+    "Done section" : {
+      "comment" : "The header of the section of habits that reached today's goal on Day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконано"
+          }
+        }
+      }
+    },
+    "Done today: %lld of %lld" : {
+      "comment" : "The summary under the date on Day: the habits done today, of the habits scheduled today.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done today: %1$lld of %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконано сьогодні: %1$lld з %2$lld"
+          }
+        }
+      }
+    },
     "Drink a full glass of water after waking" : {
       "comment" : "A demo habit's name, 40 characters long, for the state with a long name.",
       "localizations" : {
@@ -996,6 +1097,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щодня"
+          }
+        }
+      }
+    },
+    "Everything planned for today is complete. See you tomorrow." : {
+      "comment" : "The note of the banner on Day once every habit scheduled today is done.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе заплановане на сьогодні виконано. До завтра."
           }
         }
       }
@@ -1297,6 +1409,17 @@
         }
       }
     },
+    "No habits yet" : {
+      "comment" : "The line under the date on Day when there are no active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичок ще немає"
+          }
+        }
+      }
+    },
     "No sweets" : {
       "comment" : "A demo habit's name.",
       "localizations" : {
@@ -1304,6 +1427,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без солодкого"
+          }
+        }
+      }
+    },
+    "None of your habits is planned for %@. Change a habit’s days on Habits." : {
+      "comment" : "The note of Day when no habit is scheduled today. The value is today's weekday, such as \"Saturday\".",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодну зі звичок не заплановано на цей день тижня (%@). Дні звички змінюються на сторінці «Звички»."
           }
         }
       }
@@ -1326,6 +1460,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нічого не записано"
+          }
+        }
+      }
+    },
+    "Nothing scheduled today" : {
+      "comment" : "The line under the date on Day when active habits exist but none is scheduled today.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні нічого не заплановано"
           }
         }
       }
@@ -1634,6 +1779,17 @@
         }
       }
     },
+    "Swipe sideways to move between pages: Habits is to the right, More to the left. Your habits show up here on the days they are planned." : {
+      "comment" : "The note of Day when there are no active habits. Habits and More are the pages beside Day.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гортайте вбік, щоб переходити між сторінками: «Звички» праворуч, «Далі буде» ліворуч. Ваші звички з’являтимуться тут у дні, на які їх заплановано."
+          }
+        }
+      }
+    },
     "System" : {
       "comment" : "The theme that follows the device's appearance, an option of the theme control in the settings sheet.",
       "localizations" : {
@@ -1855,6 +2011,23 @@
         }
       }
     },
+    "Week %lld of %lld" : {
+      "comment" : "A habit's progress this week on Day: the done days of this week, of the weekly quota.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %1$lld of %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тиждень %1$lld з %2$lld"
+          }
+        }
+      }
+    },
     "Weekdays" : {
       "comment" : "The days of a habit scheduled from Monday to Friday.",
       "localizations" : {
@@ -1873,6 +2046,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Норма на тиждень"
+          }
+        }
+      }
+    },
+    "Welcome to Lanity" : {
+      "comment" : "The title of Day when there are no active habits.",
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаємо в Lanity"
           }
         }
       }

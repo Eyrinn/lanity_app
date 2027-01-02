@@ -27,10 +27,13 @@ enum BuildConfiguration: Sendable {
 /// - `-startPage more|day|habits`: the page the app opens on.
 /// - `-now <ISO 8601>`: a fixed current moment, such as `2026-12-23T09:41:00Z`, or a date
 ///   alone, such as `2026-12-23`, which fixes that date in the device's time zone.
-/// - `-seed empty|demo|demoCorrection|demoLongName`: a database in memory, empty or filled
-///   with synthetic habits, in place of the database on the device. `demoCorrection` also
-///   corrects today's value of the first habit, and `demoLongName` gives the first habit a name
-///   of 40 characters.
+/// - `-seed empty|demo|demoCorrection|demoLongName|allDone|freeDay|longText`: a database in
+///   memory in place of the database on the device: empty, or filled with synthetic habits.
+///   `demoCorrection` also corrects today's value of the first habit, and `demoLongName` gives
+///   the first habit a name of 40 characters. `allDone` reaches today's goal of every habit
+///   scheduled today. `freeDay` schedules every active habit from Monday to Friday, so a
+///   Saturday or a Sunday has none. `longText` gives the first habit a long name and Water a
+///   value with a thousands separator.
 /// - `-sheet settings|howToUse|about`: the settings sheet, open at launch. `howToUse` and
 ///   `about` also open the How to use or the About Lanity dialog over it.
 /// - `-sheet newHabit`: the habit editor for a new habit, open over Habits at launch.
@@ -53,6 +56,12 @@ struct LaunchOptions: Equatable, Sendable {
         case demoCorrection
         /// The demo habits, with a name of 40 characters for the first habit.
         case demoLongName
+        /// The demo habits, with today's goal of every habit scheduled today reached.
+        case allDone
+        /// The demo habits, scheduled from Monday to Friday only.
+        case freeDay
+        /// The demo habits, with a long name for the first habit and a long value for Water.
+        case longText
     }
 
     /// A sheet that is open at launch.

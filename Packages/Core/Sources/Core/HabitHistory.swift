@@ -91,12 +91,19 @@ public struct HabitHistory: Hashable, Sendable {
 
     // MARK: Writes
 
-    /// The delta a tap writes on `day`: the step in force that day. Refused when it would
-    /// take the stored value above the daily goal.
+    /// The delta a tap writes on `day`: the step in force that day, or what remains to the
+    /// daily goal when that is less than the step, so a tap never takes the value past the
+    /// goal. Refused when the stored value has already reached the daily goal.
     public func stepDelta(on day: Day) throws(HabitWriteError) -> Int {
         let goals = try goals(on: day)
-        try check(storedValue(on: day) + goals.step, against: goals)
-        return goals.step
+        let stored = storedValue(on: day)
+        let remaining = goals.dailyGoal - stored
+        guard remaining > 0 else {
+            throw .outsideGoal(value: stored + goals.step, dailyGoal: goals.dailyGoal)
+        }
+        let delta = min(goals.step, remaining)
+        try check(stored + delta, against: goals)
+        return delta
     }
 
     /// The delta a correction writes to set `day`'s value to `value`. Refused when `value`

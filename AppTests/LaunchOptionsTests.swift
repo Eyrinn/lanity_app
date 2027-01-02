@@ -41,6 +41,9 @@ private let app = "/Applications/Lanity.app/Lanity"
         #expect(options.sheet == sheet, "-sheet \(argument)")
     }
     #expect(LaunchOptions(arguments: [app, "-seed", "empty"], configuration: .debug).seed == .empty)
+    #expect(LaunchOptions(arguments: [app, "-seed", "allDone"], configuration: .debug).seed == .allDone)
+    #expect(LaunchOptions(arguments: [app, "-seed", "freeDay"], configuration: .debug).seed == .freeDay)
+    #expect(LaunchOptions(arguments: [app, "-seed", "longText"], configuration: .debug).seed == .longText)
     for tab in HabitsTab.allCases {
         let options = LaunchOptions(arguments: [app, "-habitsTab", tab.rawValue], configuration: .debug)
         #expect(options.habitsTab == tab)

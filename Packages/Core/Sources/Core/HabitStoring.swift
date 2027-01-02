@@ -59,7 +59,9 @@ public protocol HabitStoring: Sendable {
     /// Deletes a habit with all of its rules, entries and reminder times.
     func deleteHabit(_ id: Habit.ID) async throws
 
-    /// Writes a tap entry of the step in force on `day`.
+    /// Writes a tap entry on `day`: the step in force that day, or only what remains to the
+    /// daily goal when that is less than the step. Refused when the value already equals the
+    /// daily goal.
     func recordStep(for id: Habit.ID, on day: Day, at moment: Date) async throws
 
     /// Writes a correction entry that sets `day`'s value to `value`.

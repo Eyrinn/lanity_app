@@ -228,6 +228,19 @@ private func rowCount(_ table: String, of id: Habit.ID, in store: LocalDatabase)
     #expect(history.entries.count == 2)
 }
 
+@Test func aStepPastTheGoalWritesOnlyWhatRemains() async throws {
+    let store = try LocalDatabase.inMemory()
+    let id = try await store.createHabit(draft(goals: goals(3, step: 2)), on: monday,
+                                         at: moment(monday, 9))
+    try await store.recordStep(for: id, on: monday, at: moment(monday, 10))
+    try await store.recordStep(for: id, on: monday, at: moment(monday, 11))
+
+    let history = try await snapshot(id, in: store).history
+    #expect(history.value(on: monday) == 3)
+    #expect(history.entries.map(\.delta).sorted() == [1, 2])
+    #expect(history.entries.allSatisfy { $0.kind == .tap })
+}
+
 @Test func aCorrectionOutsideTheGoalIsRefused() async throws {
     let store = try LocalDatabase.inMemory()
     let id = try await store.createHabit(draft(goals: goals(2)), on: monday,
