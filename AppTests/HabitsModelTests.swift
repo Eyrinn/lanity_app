@@ -152,7 +152,7 @@ private func activeNames(in store: any HabitStoring) async throws -> [String] {
     form.name = "Teeth 3×"
     form.setDailyGoal(3)
     form.toggle(.sunday)
-    await model.update(id, to: try form.draft(keeping: snapshot), on: today)?.value
+    await model.update(id, to: try form.draft(), on: today)?.value
 
     let saved = try #require(try await store.habits().first)
     #expect(saved.habit.name == "Teeth 3×")
@@ -185,7 +185,7 @@ private let pastMidnight: Date = {
     var form = HabitForm(editing: snapshot, today: today)
     form.setDailyGoal(3)
     let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
-    let saved = await model.saveFromEditor(try form.draft(keeping: snapshot), for: .edit(snapshot),
+    let saved = await model.saveFromEditor(try form.draft(), for: .edit(snapshot),
                                            at: pastMidnight, settings: settings, in: .gmt)
     #expect(saved)
 
@@ -205,7 +205,7 @@ private let pastMidnight: Date = {
     var form = HabitForm(month: today.calendarMonth)
     form.name = "Water"
     let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
-    let isSaved = await model.saveFromEditor(try form.draft(keeping: nil), for: .new,
+    let isSaved = await model.saveFromEditor(try form.draft(), for: .new,
                                              at: pastMidnight, settings: settings, in: .gmt)
     #expect(isSaved)
 
@@ -220,7 +220,7 @@ private let pastMidnight: Date = {
     form.name = "Water"
     let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
 
-    let saved = await model.saveFromEditor(try form.draft(keeping: nil), for: .new,
+    let saved = await model.saveFromEditor(try form.draft(), for: .new,
                                            at: moment, settings: settings, in: .gmt)
 
     #expect(!saved)
@@ -239,7 +239,7 @@ private let pastMidnight: Date = {
     form.setDailyGoal(3)
     let settings = CalendarSettings(dayBoundaryHour: 0, firstWeekday: .monday)
 
-    let saved = await model.saveFromEditor(try form.draft(keeping: snapshot), for: .edit(snapshot),
+    let saved = await model.saveFromEditor(try form.draft(), for: .edit(snapshot),
                                            at: moment, settings: settings, in: .gmt)
 
     #expect(!saved)

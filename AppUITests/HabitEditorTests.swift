@@ -165,14 +165,114 @@ final class HabitEditorTests: XCTestCase {
         XCTAssertTrue(row(named: "Teeth 2×", in: app).waitForExistence(timeout: 5), "Teeth 2× is not on the Archived tab.")
     }
 
-    /// Opens the app on Habits with the demo habits in English, with the editor sheet
-    /// `sheet` open when it is given, scrolled to `scrollTo`.
     @MainActor
-    private func launch(sheet: String? = nil, scrollTo: String? = nil) -> XCUIApplication {
+    func testANewHabitRemindsAtNineAndOffersNoTimeAfterTheTenth() throws {
+        let app = launch(sheet: "newHabit", scrollTo: "notifications")
+        let addTime = app.buttons["Add time"]
+        XCTAssertTrue(addTime.waitForExistence(timeout: 10), "The editor has no Add time.")
+        XCTAssertTrue(app.switches["Remind me"].exists, "The editor has no Remind me switch.")
+        XCTAssertEqual(reminderTimes(in: app), ["9:00 AM"], "A new habit does not remind at 9:00 AM alone.")
+        keepScreenshot(of: app, named: "editor-notifications-new")
+
+        for _ in 1..<10 {
+            addTime.tap()
+        }
+        XCTAssertEqual(reminderTimes(in: app).count, 10, "The habit does not have ten times.")
+        XCTAssertFalse(addTime.exists, "Add time is offered with ten times.")
+        keepScreenshot(of: app, named: "editor-notifications-ten-times")
+
+        removeButton("12:00 PM", in: app).tap()
+        XCTAssertTrue(addTime.waitForExistence(timeout: 5), "Add time is not offered again after a remove.")
+    }
+
+    @MainActor
+    func testTheSwitchOffHidesTheTimesAndOnShowsThemAgain() throws {
+        let app = launch(sheet: "editHabit:0", scrollTo: "notifications")
+        let remind = app.switches["Remind me"]
+        XCTAssertTrue(remind.waitForExistence(timeout: 10), "The editor has no Remind me switch.")
+        XCTAssertEqual(reminderTimes(in: app), ["8:00 AM", "9:00 PM"])
+        keepScreenshot(of: app, named: "editor-notifications-default")
+
+        remind.tap()
+        XCTAssertTrue(reminderTimes(in: app).isEmpty, "The times are shown with the switch off.")
+        XCTAssertFalse(app.buttons["Add time"].exists, "Add time is shown with the switch off.")
+        keepScreenshot(of: app, named: "editor-notifications-off")
+
+        remind.tap()
+        XCTAssertEqual(reminderTimes(in: app), ["8:00 AM", "9:00 PM"], "The switch off lost the times.")
+    }
+
+    @MainActor
+    func testATimeSetToOneTheHabitHasLeavesItOnce() throws {
+        let app = launch(sheet: "editHabit:0", scrollTo: "notifications")
+        let evening = reminderTime("9:00 PM", in: app)
+        XCTAssertTrue(evening.waitForExistence(timeout: 10), "The habit has no 9:00 PM reminder.")
+        evening.tap()
+
+        let wheels = app.pickerWheels
+        XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5), "The time wheel did not open.")
+        keepScreenshot(of: app, named: "editor-time-picker")
+        wheels.element(boundBy: 0).adjust(toPickerWheelValue: "8")
+        wheels.element(boundBy: 2).adjust(toPickerWheelValue: "AM")
+        // A tap outside the wheel closes it.
+        app.staticTexts["Notifications"].firstMatch.tap()
+
+        XCTAssertTrue(wheels.firstMatch.waitForNonExistence(timeout: 5), "The time wheel did not close.")
+        XCTAssertEqual(reminderTimes(in: app), ["8:00 AM"], "The two 8:00 AM reminders did not become one.")
+    }
+
+    @MainActor
+    func testWithNotificationsOffTheEditorSaysSoAndOffersTheSettings() throws {
+        let app = launch(sheet: "editHabit:0", scrollTo: "notifications", notifications: "denied")
+        XCTAssertTrue(app.staticTexts["Notifications are off"].waitForExistence(timeout: 10),
+                      "The editor does not say that notifications are off.")
+        XCTAssertTrue(app.buttons["Open Settings"].exists, "The editor does not offer the Settings.")
+        XCTAssertEqual(reminderTimes(in: app), ["8:00 AM", "9:00 PM"], "The times are not editable.")
+        keepScreenshot(of: app, named: "editor-notifications-denied")
+
+        app.switches["Remind me"].tap()
+        XCTAssertFalse(app.staticTexts["Notifications are off"].exists,
+                       "The card that says notifications are off stays with the switch off.")
+    }
+
+    /// The reminder times the editor shows, from the top, with plain spaces.
+    @MainActor
+    private func reminderTimes(in app: XCUIApplication) -> [String] {
+        app.buttons.matching(identifier: "Reminder time").allElementsBoundByIndex
+            .sorted { $0.frame.minY < $1.frame.minY }
+            .compactMap { ($0.value as? String).map(plainSpaces) }
+    }
+
+    /// The chip of the reminder time `text`, such as "9:00 PM".
+    @MainActor
+    private func reminderTime(_ text: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ AND value LIKE %@", "Reminder time",
+                                         text.replacingOccurrences(of: " ", with: "?"))).firstMatch
+    }
+
+    /// The remove button of the reminder time `text`, such as "12:00 PM".
+    @MainActor
+    private func removeButton(_ text: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label LIKE %@",
+                                         "Remove " + text.replacingOccurrences(of: " ", with: "?"))).firstMatch
+    }
+
+    /// `text` with the narrow and the no-break spaces of a time, as in "9:00 PM", made plain.
+    private func plainSpaces(_ text: String) -> String {
+        text.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{00A0}", with: " ")
+    }
+
+    /// Opens the app on Habits with the demo habits in English, with the editor sheet
+    /// `sheet` open when it is given, scrolled to `scrollTo`. The app reads `notifications` as
+    /// the user's answer about notifications, so no system question covers the app.
+    @MainActor
+    private func launch(sheet: String? = nil, scrollTo: String? = nil,
+                        notifications: String = "allowed") -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-startPage", "habits", "-seed", "demo", "-now", "2026-12-23",
-                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-notifications", notifications]
         if let sheet {
             app.launchArguments += ["-sheet", sheet]
         }

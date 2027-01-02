@@ -11,9 +11,9 @@ import UIKit
 import UserNotifications
 
 /// The composition root: it opens the database, makes the app settings, reads the calendar
-/// settings from the database, and passes the database, the app settings, the calendar settings
-/// and the clock to the pages through the environment. It also tells the reminder scheduler
-/// when to rebuild the reminders.
+/// settings from the database, and passes the database, the app settings, the calendar settings,
+/// the clock and the notification permission to the pages through the environment. It also
+/// tells the reminder scheduler when to rebuild the reminders.
 @main
 struct LanityApp: App {
     private let launch: LaunchOptions
@@ -22,6 +22,7 @@ struct LanityApp: App {
     private let reminders: ReminderScheduler
     private let pageRequest: PageRequest
     private let reminderTaps: ReminderTaps
+    private let notificationPermission: any NotificationPermission
     @State private var settings: AppSettings
     @Environment(\.scenePhase) private var scenePhase
 
@@ -40,6 +41,8 @@ struct LanityApp: App {
         // Set before the app finishes launching: a tap that launched the app is reported then.
         reminderTaps = ReminderTaps(pageRequest: pageRequest)
         UNUserNotificationCenter.current().delegate = reminderTaps
+        notificationPermission = launch.notifications.map(FixedNotificationPermission.init)
+            ?? SystemNotificationPermission()
     }
 
     var body: some Scene {
@@ -48,6 +51,7 @@ struct LanityApp: App {
                      editorLaunch: launch.editorLaunch, historyLaunch: launch.history)
                 .environment(\.habitStore, store)
                 .environment(\.clock, clock)
+                .environment(\.notificationPermission, notificationPermission)
                 .environment(settings)
                 .environment(pageRequest)
                 .environment(\.calendarSettings, settings.calendarSettings)

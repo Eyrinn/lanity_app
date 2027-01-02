@@ -22,19 +22,22 @@ enum HabitEditorTarget: Identifiable {
 /// The parts of the habit editor that a Debug launch can scroll to.
 enum HabitEditorSection: String, Sendable {
     case schedule
+    case notifications
     case manage
 }
 
 /// The sheet that creates a habit or changes one: its emoji, name, unit, daily goal, step per
-/// tap, weekdays, weekly quota and monthly goal, and, for an existing habit, Archive and
-/// Delete.
+/// tap, weekdays, weekly quota, monthly goal and reminders, and, for an existing habit, Archive
+/// and Delete.
 ///
 /// Holding the plus or the minus of the daily goal repeats the change, faster the longer it is
 /// held.
 ///
 /// Save writes the habit and closes the sheet; it is disabled while the trimmed name is
 /// empty. A new habit goes after the other active habits. For an existing habit, goals that
-/// changed take effect from today, and past days keep the goals they had. Close discards every
+/// changed take effect from today, and past days keep the goals they had. When the saved habit
+/// has its reminders on and the user has not answered whether the app may send notifications,
+/// the system asks after the save, and the sheet closes after the answer. Close discards every
 /// change. A swipe down closes the sheet the same way when nothing changed, and asks whether to
 /// discard the changes when something did.
 ///
@@ -65,12 +68,17 @@ struct HabitEditor: View {
     /// Whether the delete confirmation opens once the sheet is on the screen.
     private let confirmsDeleteOnAppear: Bool
     @State private var isDiscardConfirmationPresented = false
+    /// The user's answer about notifications, read when the sheet opens and each time the app
+    /// is active again, such as after a visit to the system Settings.
+    @State private var notificationAnswer = NotificationAnswer.notAsked
     @FocusState private var isNameFocused: Bool
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.clock) private var clock
     @Environment(\.locale) private var locale
     @Environment(\.calendarSettings) private var calendarSettings
+    @Environment(\.notificationPermission) private var notificationPermission
+    @Environment(\.scenePhase) private var scenePhase
 
     /// - Parameters:
     ///   - target: The habit to edit, or `.new` for a new one.
@@ -138,8 +146,8 @@ struct HabitEditor: View {
                         goalSection
                         scheduleSection
                             .id(HabitEditorSection.schedule)
-                        // The habit's reminders are to get their own section here, between
-                        // Schedule and Manage.
+                        NotificationsSection(form: $form, answer: notificationAnswer)
+                            .id(HabitEditorSection.notifications)
                         if target.snapshot != nil {
                             manageSection
                                 .id(HabitEditorSection.manage)
@@ -197,6 +205,10 @@ struct HabitEditor: View {
             if focused {
                 isStepWheelOpen = false
             }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            notificationAnswer = await notificationPermission.answer()
         }
     }
 
@@ -488,7 +500,7 @@ struct HabitEditor: View {
     // MARK: - Actions
 
     private func save() {
-        guard form.canSave, !isSaving, let draft = try? form.draft(keeping: target.snapshot) else { return }
+        guard form.canSave, !isSaving, let draft = try? form.draft() else { return }
         // The day is read at Save, not when the sheet opened, so an editor left open past the
         // start of a new day saves its goals from the new day.
         let moment = clock.now
@@ -496,6 +508,11 @@ struct HabitEditor: View {
         Task {
             let saved = await model.saveFromEditor(draft, for: target, at: moment,
                                                    settings: calendarSettings, in: .current)
+            if saved {
+                // The system asks over the editor. A system alert makes the app inactive, and
+                // the app rebuilds the reminders when it is active again after the answer.
+                notificationAnswer = await notificationPermission.askIfNeeded(after: draft)
+            }
             isSaving = false
             if saved {
                 dismiss()

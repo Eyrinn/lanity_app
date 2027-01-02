@@ -54,7 +54,11 @@ final class HabitsPageTests: XCTestCase {
         XCTAssertTrue(first.exists, "The Teeth 2× row is not shown.")
         XCTAssertLessThan(first.frame.minY, third.frame.minY, "Teeth 2× is not above Wake up on time.")
 
-        // A long press on the row lifts it, and the drag puts it above the first row.
+        // A long press on the row lifts it, and the drag puts it above the first row. Right
+        // after launch the list can still be settling, and a press then does not lift the row.
+        // So the test waits until the row can be touched and stays where it is, and then
+        // presses once: a press that the list ignores still fails below.
+        XCTAssertTrue(third.waitUntilSettled(timeout: 10), "The Wake up on time row does not settle.")
         let window = app.windows.firstMatch
         let origin = window.coordinate(withNormalizedOffset: .zero)
         let x = third.frame.midX
@@ -138,5 +142,27 @@ final class HabitsPageTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+private extension XCUIElement {
+    /// Waits until the element can be touched and its frame has not moved for one second, or
+    /// until `timeout` seconds pass.
+    @MainActor
+    func waitUntilSettled(timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        var frame = CGRect.null
+        var stillSince = Date()
+        while Date() < deadline {
+            let now = isHittable ? self.frame : CGRect.null
+            if now.isNull || now != frame {
+                frame = now
+                stillSince = Date()
+            } else if Date().timeIntervalSince(stillSince) >= 1 {
+                return true
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return false
     }
 }
